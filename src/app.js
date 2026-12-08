@@ -1,8 +1,11 @@
 // Page logic: reads the form, builds the chart with lunar-javascript and Bazi, and draws it with ECharts.
 
 const STORAGE_KEY = "life-kline.v1"; // kept from the first version so saved data still loads
-const THEME_KEY = "life-curve.theme";
-const YEARS_SHOWN = 81; // birth year through age 80
+const ARRIVAL_MS = 3200; // how long a character's arrival takes, as timed in style.css
+const YEARS_SHOWN = 101; // birth year through age 100
+// From this age the curve fades out to nothing at the last year, so a life doesn't end at a hard edge. Forecast
+// markers stop there too.
+const FADE_FROM_AGE = 85;
 const MIN_BIRTH_YEAR = 1901;
 const MAX_BIRTH_YEAR = 2099;
 
@@ -11,15 +14,53 @@ const IMPACT_LABELS = {
   "-1": "A bit bad −1", "-2": "Bad −2", "-3": "Very bad −3",
 };
 
-// Chart grid's left + right margins, in pixels.
-const CHART_SIDE_MARGINS = 70;
-// Space left of the plot for the score axis, in pixels; the rest of CHART_SIDE_MARGINS is on the right.
-const CHART_GRID_LEFT = 40;
+// Space around the plot, in pixels. None at the sides: the curve's mountains run off both edges of the page.
+const CHART_TOP = 44;
+const CHART_BOTTOM = 84;
+// The top of the chart is at this score, or higher when a peak (or the gray line from before) goes above it, so no
+// peak is cut flat; PEAK_HEADROOM points are left above the highest one.
+const CHART_MAX_SCORE = 90;
+const PEAK_HEADROOM = 3;
+// Points of score left under the deepest valley, for the phase summaries' strip and a gap above it.
+const PHASE_STRIP_SCORE = 24;
+const PHASE_STRIP_GAP = 5;
+// Where a character picture touches the ground, as fractions of its size: its foot's middle, and how far up its bottom
+// edge the ground comes.
+const CHARACTER_FOOT = { center: 0.46, sink: 0.07 };
+// Below this width the character stands under the text instead of beside it. Matches the media query in style.css.
+const STACKED_SCENE_WIDTH = 820;
+// The same for the night scenes (the lamp, the jewel, the mountain and the field), the widest the lamp's room gets, and
+// where in each picture the thing that is placed lies, as shares of the picture: the lamp's foot and the jewel's lowest
+// pearl (the jewel hangs before a round window, which the scene shows only in part); for the mountain and the field,
+// the foot that stands on the curve, where the painting's light falls, how far right of the page's middle the foot
+// stands on a wide page (in shares of the page's width), where it stands on a narrow page if not in the middle,
+// whether it must clear the highest peak, whether it looks for a low stretch of the curve to stand on, and whether the
+// text goes on the right instead of the left.
+const STACKED_NIGHT_WIDTH = 1000;
+const WIDEST_LAMP_SCENE = 1520;
+const LAMP_FOOT = { x: 0.705, y: 0.775 };
+const JEWEL_PEARL = { x: 0.402, y: 0.915 };
+const STANDING_PAINTINGS = {
+  mountain: { foot: { x: 0.55, y: 0.77 }, light: { x: 0.59, y: 0.3 }, right: 0.2, lift: 30 },
+  field: { foot: { x: 0.5, y: 0.79 }, light: { x: 0.55, y: 0.4 }, right: 0.22, lift: 34 },
+  // The sword's foot is the end of its tassel; the whole sword stays clear of the curve, so nothing hides it.
+  // The sea is wider than the page, its moonlit crests at the left, so the text goes on the right.
+  sea: { foot: { x: 0.48, y: 0.78 }, light: { x: 0.2, y: 0.49 }, right: 0, lift: 0, textRight: true },
+  // The rain's foot is its ripples, set down on the lowest stretch of the curve nearby so the curve never hides them.
+  rain: { foot: { x: 0.48, y: 0.86 }, light: { x: 0.48, y: 0.56 }, right: 0.2, lift: 20, seekValley: true },
+  // The pine's foot is the top of its rock, set into the curve; its branches reach left, over the text.
+  pine: { foot: { x: 0.72, y: 0.84 }, light: { x: 0.5, y: 0.12 }, right: 0.28, lift: 10, stackedX: 0.62 },
+  // The vine's foot is the bottom of its stem, sunk into the curve; it climbs past a broken branch to its blossoms.
+  vine: { foot: { x: 0.43, y: 0.94 }, light: { x: 0.66, y: 0.16 }, right: 0.24, lift: 10 },
+  // The sun's foot is the middle of the clouds under it, set a little above the curve on a wide page.
+  sun: { foot: { x: 0.5, y: 0.66 }, light: { x: 0.5, y: 0.36 }, right: 0.21, lift: 110 },
+  sword: { foot: { x: 0.27, y: 0.96 }, light: { x: 0.56, y: 0.4 }, right: 0.04, lift: 30, stackedX: 0.27, clearPeaks: true },
+};
 // Charts narrower than this (in pixels) are on a phone and start zoomed in to this many years.
 const PHONE_CHART_WIDTH = 560;
 const PHONE_YEARS_SHOWN = 20;
 // Phase bands narrower than this (in pixels) show no summary above them.
-const MIN_PHASE_LABEL_WIDTH = 40;
+const MIN_PHASE_LABEL_WIDTH = 72;
 // Years from this one on are the future and get forecasts.
 const CURRENT_YEAR = new Date().getFullYear();
 // Marker labels on the same side closer than this (in pixels, beyond their half-widths) collide.
@@ -97,6 +138,7 @@ const ELEMENT_CLASS = { 木: "wood", 火: "fire", 土: "earth", 金: "metal", �
 const state = {
   birth: null, // { date, time, hourKnown, place: { country, region, city } | null, gender }
   events: [], // { id, year, title, impact, category, lasting }
+  atStart: false, // went Back to start: the page opens there, though the birthday and events are kept
   birthData: null, // computeBirthData's result for the current birth
   adjustedChart: null, // the chart re-read with the lean from past events
   strengthShift: 0,
@@ -104,9 +146,12 @@ const state = {
   previousPoints: null, // the curve before the last event change, drawn as a gray line
   lastChange: "",
   editingId: null, // the event being edited in the form, if any
+  justAddedId: null, // the event added last, shown first, right under the form, until the next change
+  justAddedGlow: false, // whether that event still has to glow once (style.css)
   hourCandidates: null, // when the birth hour is unknown: birth data for each of the 12 hours
   hourEstimate: null, // Bazi.rectifyHour's result, once there are enough past events
   previousHourBranch: null, // the estimated hour before the last event change
+  previewStem: null, // another character picked in the gallery to look at, until the user goes back to their own
   chart: null,
   timeline: [],
   points: [],
@@ -116,14 +161,26 @@ const state = {
 
 const elements = {
   birthForm: document.getElementById("birth-form"),
+  resultsBar: document.getElementById("results-bar"),
+  inkVeil: document.getElementById("ink-veil"),
+  backToStart: document.getElementById("back-to-start"),
   birthDate: document.getElementById("birth-date"),
+  birthDatePick: document.getElementById("birth-date-pick"),
   birthTime: document.getElementById("birth-time"),
   birthCountry: document.getElementById("birth-country"),
   birthRegion: document.getElementById("birth-region"),
   birthCity: document.getElementById("birth-city"),
+  placeSearch: document.getElementById("place-search"),
+  placeResults: document.getElementById("place-results"),
   hourUnknown: document.getElementById("hour-unknown"),
   birthError: document.getElementById("birth-error"),
   results: document.getElementById("results"),
+  scene: document.getElementById("scene"),
+  sceneSun: document.getElementById("scene-sun"),
+  characterCard: document.getElementById("character-card"),
+  characterPicture: document.getElementById("character-picture"),
+  characterGallery: document.getElementById("character-gallery"),
+  curveLead: document.getElementById("curve-lead"),
   pillars: document.getElementById("pillars"),
   summary: document.getElementById("summary"),
   elementBars: document.getElementById("element-bars"),
@@ -162,7 +219,7 @@ function loadSaved() {
 
 function save() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ birth: state.birth, events: state.events }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ birth: state.birth, events: state.events, atStart: state.atStart }));
   } catch {
     // Storage blocked (private window): the page still works, it just won't remember.
   }
@@ -189,7 +246,7 @@ function computeBirthData(birth) {
 
   const yun = eightChar.getYun(birth.gender === "male" ? 1 : 0);
   const timeline = [];
-  for (const daYun of yun.getDaYun(10)) {
+  for (const daYun of yun.getDaYun(12)) { // enough ten-year cycles to reach age 100
     const daYunGanZhi = daYun.getGanZhi() || null;
     for (const liuNian of daYun.getLiuNian()) {
       const liuNianYear = liuNian.getYear();
@@ -224,12 +281,14 @@ function hourCandidates(birth) {
 // ---------- Validation ----------
 
 function validateBirth(birth) {
-  if (!birth.date) return "Please choose your birth date.";
+  if (!birth.date) return "Please enter your birth date as YYYY/MM/DD, for example 2004/05/12.";
   const year = Number(birth.date.slice(0, 4));
   if (year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) {
     return `Birth year must be between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}.`;
   }
-  if (birth.hourKnown && !birth.time) return "Please enter your birth time, or tick \"I don't know my birth time\".";
+  if (birth.hourKnown && !birth.time) {
+    return "Please enter your birth time as HH:MM on a 24-hour clock (for example 14:30), or tick \"I don't know my birth time\".";
+  }
   if (birth.hourKnown && birth.place && !findBirthPlace(birth.place)) {
     return "Please finish choosing your birth place, or set the country to \"Not listed\".";
   }
@@ -431,33 +490,138 @@ function renderSummary(chart, yunStart, solarTime, strengthShift) {
   }).join("");
 }
 
+// A painting fills its gallery card like an illustration, running off the card's edges.
+function galleryPicture(stem) {
+  const painting = Characters.PAINTINGS[stem];
+  if (!painting) return Characters.picture(stem);
+  const { file, width, left, top } = painting.card;
+  const picture = file ? `<img src="${file}" alt="" />` : Characters.picture(stem);
+  return `<div class="card-art" style="--width: ${width}%; --left: ${left}%; --top: ${top}%">${picture}</div>`;
+}
+
+// The stem whose character the scene shows: the user's own, or one picked in the gallery to look at.
+function shownStem() {
+  return state.previewStem ?? state.chart.dayStem;
+}
+
+// The character is the day master's traditional image, so it never changes; only the line about
+// how strong it is follows the chart. Another character picked in the gallery is shown the same way, without that line.
+function renderCharacter(chart) {
+  const yours = Characters.forChart(chart);
+  const previewing = state.previewStem !== null && state.previewStem !== yours.stem;
+  const character = previewing ? { stem: state.previewStem, ...Characters.PROFILES[state.previewStem] } : yours;
+  elements.characterCard.innerHTML = `
+    ${previewing ? `<p class="preview-note">Looking at another character.
+      <button type="button" class="link-button" id="back-to-yours">Back to yours, ${yours.name}</button></p>` : ""}
+    <p class="character-zh" lang="zh">${character.baziName}</p>
+    <h3 class="character-name">${character.name}</h3>
+    <p class="character-tagline">${character.tagline}</p>
+    <ul class="character-traits">${character.traits.map((trait) => `<li>${trait}</li>`).join("")}</ul>
+    <dl class="character-facts">
+      <dt>${previewing ? "Its gift" : "Your gift"}</dt><dd>${character.gift}</dd>
+      <dt>Watch out for</dt><dd>${character.watch}</dd>
+      ${previewing ? "" : `<dt>In your chart</dt><dd>${character.strengthNote}</dd>`}
+    </dl>
+    <p class="hint">${Bazi.stemName(character.stem)}, one of ten. In Chinese tradition, the day you were born gives you
+      one of ten images from nature.</p>`;
+  document.getElementById("back-to-yours")?.addEventListener("click", () => showCharacter(null));
+  const painting = Characters.PAINTINGS[character.stem];
+  elements.characterPicture.innerHTML = Characters.picture(character.stem, character.name);
+  // The same file shapes the light that style.css lays over the painting.
+  const image = elements.characterPicture.querySelector("img");
+  elements.characterPicture.style.setProperty("--art", image ? `url("${image.src}")` : "none");
+  // A painting stands on the mountains; the older code-drawn pictures rise behind them like a moon.
+  elements.characterPicture.classList.toggle("moon", !painting);
+  elements.scene.dataset.layout = painting ? painting.layout : "moon";
+  elements.sceneSun.hidden = !painting || Boolean(painting.night); // these bring their own light
+  // A dark painting fills the scene itself, so it has no hills or glow of the site's own around it.
+  elements.scene.toggleAttribute("data-night", Boolean(painting?.night));
+  applyPalette(character.stem);
+  elements.characterGallery.innerHTML = Characters.STEMS.map(
+    (stem) => `<li class="${stem === yours.stem ? "yours" : ""}"><button type="button" class="gallery-pick"
+      data-stem="${stem}" aria-pressed="${stem === character.stem}">
+      <span class="character-picture">${galleryPicture(stem)}</span>
+      <strong>${Characters.PROFILES[stem].name}</strong>
+      <span class="gallery-zh" lang="zh">${Characters.PROFILES[stem].baziName}</span>
+      <span class="hint">${stem === yours.stem ? "You" : Characters.PROFILES[stem].tagline}</span></button></li>`,
+  ).join("");
+  elements.curveLead.textContent = "These mountains are your own ups and downs, from birth to 100.";
+}
+
+// A style.css color. The character's own colors are read as applyPalette() set them, not as they are on screen, since
+// those may still be easing in from the last character's.
 function cssVar(name) {
-  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const target = document.documentElement.style.getPropertyValue(name);
+  return (target || getComputedStyle(elements.scene).getPropertyValue(name)).trim();
+}
+
+function phaseStripTop() {
+  return Math.min(...state.points.map((p) => p.score)) - PHASE_STRIP_GAP;
+}
+
+function chartMinScore() {
+  return phaseStripTop() - PHASE_STRIP_SCORE;
+}
+
+function chartMaxScore() {
+  const scores = [...state.points, ...(state.previousPoints ?? [])].map((p) => p.score);
+  return Math.max(CHART_MAX_SCORE, Math.ceil(Math.max(...scores)) + PEAK_HEADROOM);
+}
+
+// A color gradient fixed to the chart's height rather than the curve's: `stops` are [score, color] pairs.
+function scoreGradient(stops) {
+  const plotHeight = elements.chart.clientHeight - CHART_TOP - CHART_BOTTOM;
+  const scoreRange = chartMaxScore() - chartMinScore();
+  return new echarts.graphic.LinearGradient(
+    0, CHART_TOP, 0, CHART_TOP + plotHeight,
+    stops.map(([score, color]) => ({ offset: (chartMaxScore() - score) / scoreRange, color })),
+    true,
+  );
+}
+
+// The wheel scrolls the page even over the curve, so ECharts never sees it. With Ctrl held, which is also what a
+// trackpad pinch sends, it zooms the curve around the pointer: spreading the fingers or scrolling up zooms in.
+const MIN_ZOOM_SPAN = 8; // percent of the curve: about eight years
+function zoomCurveByWheel(event) {
+  event.stopPropagation();
+  if (!event.ctrlKey) return;
+  event.preventDefault(); // not the browser's own page zoom
+  const { start, end } = chartView.getOption().dataZoom[0];
+  const step = Math.max(-30, Math.min(30, event.deltaY));
+  const span = Math.max(MIN_ZOOM_SPAN, Math.min(100, (end - start) * Math.exp(step * 0.01)));
+  const box = elements.chart.getBoundingClientRect();
+  const anchor = start + ((event.clientX - box.left) / box.width) * (end - start);
+  const ratio = span / (end - start);
+  const newStart = Math.max(0, Math.min(100 - span, anchor - (anchor - start) * ratio));
+  chartView.dispatchAction({ type: "dataZoom", start: newStart, end: newStart + span });
 }
 
 function renderChart() {
   if (!chartView) {
     chartView = echarts.init(elements.chart);
+    elements.chart.addEventListener("wheel", zoomCurveByWheel, { capture: true });
     bindChartClicks();
-    chartView.on("datazoom", () =>
-      chartView.setOption({ series: [{ markArea: phaseMarkArea(), markPoint: { data: chartMarkPoints() } }] }),
-    );
+    chartView.on("datazoom", () => {
+      chartView.setOption({ series: [{}, { markArea: phaseMarkArea(), markPoint: { data: chartMarkPoints() } }] });
+      fadeCurveEnd();
+    });
   }
   const points = state.points;
+  const scores = points.map((p) => p.score);
   const good = cssVar("--good");
   const hard = cssVar("--hard");
-  const text = cssVar("--text-muted");
-  const grid = cssVar("--grid");
-
-  const gray = cssVar("--text-muted");
+  const ground = cssVar("--ground");
+  const onGround = cssVar("--on-ground");
+  const onGroundFaint = cssVar("--on-ground-faint");
   const zoom = startingZoom();
   chartView.setOption(
     {
       animation: true,
-      textStyle: { fontFamily: cssVar("--font"), fontWeight: 300 },
-      grid: { left: CHART_GRID_LEFT, right: CHART_SIDE_MARGINS - CHART_GRID_LEFT, top: 68, bottom: 76 },
+      textStyle: { fontFamily: cssVar("--font"), fontWeight: 400 },
+      grid: { left: 0, right: 0, top: CHART_TOP, bottom: CHART_BOTTOM },
       tooltip: {
         trigger: "axis",
+        confine: true,
         formatter: (params) => {
           const point = points[params[0].dataIndex];
           const eventLines = point.events
@@ -473,49 +637,76 @@ function renderChart() {
         data: points.map((p) => String(p.year)),
         // Work the age out from the year: after zooming, the label index no longer matches the data index.
         axisLabel: {
-          color: text,
+          color: onGround,
           fontSize: CHART_TEXT_SIZE,
+          alignMinLabel: "left",
+          showMaxLabel: false,
           formatter: (value) => `${value}\nage ${Number(value) - points[0].year}`,
         },
-        axisLine: { lineStyle: { color: grid } },
+        axisLine: { show: false },
+        axisTick: { show: false },
       },
-      yAxis: {
-        min: 0,
-        max: 100,
-        splitLine: { lineStyle: { color: grid } },
-        axisLabel: { color: text, fontSize: CHART_TEXT_SIZE },
-      },
-      // Color the line and the area under it green above 50 and red below.
-      // ECharts crashes on open-ended pieces (lt/gte) for line series, so both bounds are given.
-      visualMap: {
-        type: "piecewise",
-        seriesIndex: 0,
-        show: false,
-        dimension: 1,
-        pieces: [
-          { min: 0, max: 50, color: hard },
-          { min: 50, max: 100, color: good },
-        ],
-      },
+      yAxis: { show: false, min: chartMinScore(), max: chartMaxScore() },
       dataZoom: [
-        { type: "inside", ...zoom },
-        { type: "slider", height: 18, bottom: 8, textStyle: { color: text, fontSize: CHART_TEXT_SIZE }, ...zoom },
+        { type: "inside", filterMode: "none", ...zoom },
+        {
+          type: "slider",
+          filterMode: "none", // keep the points past the edges, so the mountains run off the page when zoomed in
+          left: 24,
+          right: 24,
+          height: 18,
+          bottom: 10,
+          showDetail: false,
+          borderColor: "transparent",
+          backgroundColor: cssVar("--ground-deep"),
+          fillerColor: onGroundFaint,
+          dataBackground: { lineStyle: { color: onGroundFaint }, areaStyle: { color: "transparent" } },
+          selectedDataBackground: { lineStyle: { color: onGround }, areaStyle: { color: "transparent" } },
+          handleStyle: { color: onGround, borderColor: onGround },
+          moveHandleStyle: { color: onGroundFaint },
+          emphasis: { handleStyle: { borderColor: onGround }, moveHandleStyle: { color: onGround } },
+          ...zoom,
+        },
       ],
       series: [
+        // Below 50 the dip down to the curve is filled, so a harder stretch shows as a valley.
+        {
+          name: "Valleys",
+          type: "line",
+          z: 0,
+          data: scores,
+          smooth: 0.4,
+          symbol: "none",
+          silent: true,
+          tooltip: { show: false },
+          lineStyle: { width: 0 },
+          areaStyle: {
+            origin: 50,
+            opacity: 1,
+            color: scoreGradient([[chartMaxScore(), "transparent"], [50, "transparent"], [50, cssVar("--valley")], [chartMinScore(), cssVar("--valley")]]),
+          },
+        },
         {
           name: "Life",
           type: "line",
-          data: points.map((p) => p.score),
+          z: 0, // behind the phase strips
+          data: scores,
           smooth: 0.4,
           symbol: "circle",
           symbolSize: 5,
-          lineStyle: { width: 2.5 },
-          areaStyle: { opacity: 0.15, origin: 50 },
+          showSymbol: false,
+          lineStyle: { width: 3, color: scoreGradient([[chartMaxScore(), good], [50, good], [50, hard], [chartMinScore(), hard]]) },
+          itemStyle: { color: onGround },
+          areaStyle: {
+            origin: "start",
+            opacity: 1,
+            color: scoreGradient([[78, cssVar("--peak")], [50, cssVar("--slope")], [phaseStripTop() + PHASE_STRIP_GAP, ground], [chartMinScore(), ground]]),
+          },
           markLine: {
             silent: true,
             symbol: "none",
             data: [{ yAxis: 50 }],
-            lineStyle: { color: text, type: "dashed", width: 1 },
+            lineStyle: { color: onGround, opacity: 0.55, type: "dashed", width: 1 },
             label: { show: false },
           },
           // A full redraw resets the zoom, so lay the labels out for the starting view.
@@ -531,8 +722,9 @@ function renderChart() {
                 smooth: 0.4,
                 symbol: "none",
                 silent: true,
-                z: 1,
-                lineStyle: { width: 1.5, type: "dashed", color: gray, opacity: 0.8 },
+                tooltip: { show: false },
+                z: 3,
+                lineStyle: { width: 1.5, type: "dashed", color: cssVar("--text-muted"), opacity: 0.9 },
               },
             ]
           : []),
@@ -540,11 +732,151 @@ function renderChart() {
     },
     true,
   );
+  fadeCurveEnd();
+  placeCharacter();
 }
 
-// Light alternating bands, one per luck-cycle phase, with its summary phrase above.
-// Each label is English with the Chinese idiom below it, cut short to fit its band.
-// On a phone, 80 years squeezed into the screen flattens the curve, so start on about 20 years
+// Where on the chart the late years fade out (style.css masks it from --fade-from to --fade-to), so that it follows
+// zooming: when the last years are off to the right, nothing fades.
+function fadeCurveEnd() {
+  const fadeIndex = state.points.findIndex((p) => p.age >= FADE_FROM_AGE);
+  const x = (index) => chartView.convertToPixel({ seriesIndex: 1 }, [index, 50])[0];
+  elements.chart.style.setProperty("--fade-from", `${Math.round(x(fadeIndex))}px`);
+  elements.chart.style.setProperty("--fade-to", `${Math.round(x(state.points.length - 1))}px`);
+}
+
+// Where the curve's middle line (a score of 50) lies, in pixels from the scene's top.
+function curveMiddle() {
+  const sceneTop = elements.scene.getBoundingClientRect().top;
+  const chartTop = elements.chart.getBoundingClientRect().top;
+  return chartTop - sceneTop + chartView.convertToPixel({ seriesIndex: 1 }, [0, 50])[1];
+}
+
+// The lamp's picture is the whole night room: its desk lies just above the curve's middle line, beside the text on a wide
+// page, and below it with the lamp in the middle on a narrow one.
+function placeLamp() {
+  const picture = elements.characterPicture;
+  elements.scene.dataset.stand = "right";
+  const middle = curveMiddle();
+  const pageWidth = elements.scene.clientWidth;
+  const stacked = pageWidth < STACKED_NIGHT_WIDTH;
+  const width = picture.clientWidth;
+  const right = Math.min(pageWidth, pageWidth / 2 + WIDEST_LAMP_SCENE / 2);
+  const left = stacked ? pageWidth / 2 - width * LAMP_FOOT.x : right - width;
+  const top = middle - (stacked ? 62 : 138) - picture.clientHeight * LAMP_FOOT.y;
+  picture.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+}
+
+// The height in the scene of the curve's highest point within `reach` pixels of `x`.
+function peakNear(x, reach) {
+  const near = state.points.filter((p, i) => Math.abs(chartView.convertToPixel({ seriesIndex: 1 }, [i, p.score])[0] - x) < reach);
+  const top = Math.max(...near.map((p) => p.score));
+  return curveMiddle() + chartView.convertToPixel({ seriesIndex: 1 }, [0, top])[1] -
+    chartView.convertToPixel({ seriesIndex: 1 }, [0, 50])[1];
+}
+
+// Where within `span` pixels of `x` the curve stays lowest over `reach` pixels either side.
+function lowestStretch(x, span, reach) {
+  let best = x;
+  for (let candidate = x - span; candidate <= x + span; candidate += 12) {
+    if (peakNear(candidate, reach) > peakNear(best, reach)) best = candidate;
+  }
+  return best;
+}
+
+// The height of the curve's highest peak in the scene, in pixels from its top.
+function highestPeak() {
+  const highestScore = Math.max(...state.points.map((p) => p.score));
+  return curveMiddle() + chartView.convertToPixel({ seriesIndex: 1 }, [0, highestScore])[1] -
+    chartView.convertToPixel({ seriesIndex: 1 }, [0, 50])[1];
+}
+
+// Hangs the jewel's pearls above the mountains, clear of the highest peak: right of the text on a wide page, below it
+// on a narrow one. The scene's warm light, in style.css, follows the blossom.
+function placeJewel() {
+  const picture = elements.characterPicture;
+  elements.scene.dataset.stand = "right";
+  const middle = curveMiddle();
+  const highest = highestPeak();
+  const pageWidth = elements.scene.clientWidth;
+  const stacked = pageWidth < STACKED_NIGHT_WIDTH;
+  const pearlX = stacked ? pageWidth * 0.36 : pageWidth / 2 + Math.min(pageWidth, 1160) * 0.12;
+  const left = pearlX - picture.clientWidth * JEWEL_PEARL.x;
+  const top = Math.min(middle - (stacked ? 24 : 70), highest - (stacked ? 20 : 40)) - picture.clientHeight * JEWEL_PEARL.y;
+  picture.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  elements.scene.style.setProperty("--light-x", `${Math.round(pearlX)}px`);
+  elements.scene.style.setProperty("--light-y", `${Math.round(top + picture.clientHeight * 0.3)}px`);
+}
+
+// Stands a mountain's, a field's or a sword's foot on the curve's middle line (or above its highest peak), so the curve
+// runs along its foot: right of the text on a wide page, below it on a narrow one. The scene's warm light, in
+// style.css, follows the painting's own light. It never rises past the top of the scene.
+function placeStanding({ foot, light, right, lift, stackedX = 0.5, clearPeaks = false, seekValley = false, textRight = false }) {
+  const picture = elements.characterPicture;
+  elements.scene.dataset.stand = textRight ? "left" : "right";
+  const middle = curveMiddle();
+  elements.scene.style.setProperty("--curve-y", `${Math.round(middle)}px`);
+  const pageWidth = elements.scene.clientWidth;
+  const stacked = pageWidth < STACKED_NIGHT_WIDTH;
+  let footX = stacked ? pageWidth * stackedX : pageWidth / 2 + Math.min(pageWidth, 1160) * right;
+  let ground = middle - (stacked ? 10 : lift);
+  if (clearPeaks) ground = Math.min(ground, highestPeak() - 16);
+  if (seekValley) {
+    footX = lowestStretch(footX, stacked ? 0 : Math.min(pageWidth, 1160) * 0.14, picture.clientWidth * 0.18);
+    ground = Math.min(ground, peakNear(footX, picture.clientWidth * 0.18) - 12);
+  }
+  const left = footX - picture.clientWidth * foot.x;
+  // A painting that seeks a valley may rise a little past the scene's top, where its top edge fades out anyway.
+  const top = Math.max(seekValley ? -40 : 30, ground - picture.clientHeight * foot.y);
+  picture.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
+  elements.scene.style.setProperty("--light-x", `${Math.round(left + picture.clientWidth * light.x)}px`);
+  elements.scene.style.setProperty("--light-y", `${Math.round(top + picture.clientHeight * light.y)}px`);
+}
+
+// Stands the character at the current year of the starting view, on the other side of the page from the text. It is
+// part of the scene, so zooming the curve leaves it alone: its foot reaches the deepest valley, whichever years show.
+function placeCharacter() {
+  const picture = elements.characterPicture;
+  if (elements.scene.dataset.layout === "lamp") {
+    placeLamp();
+    return;
+  }
+  if (elements.scene.dataset.layout === "jewel") {
+    placeJewel();
+    return;
+  }
+  if (STANDING_PAINTINGS[elements.scene.dataset.layout]) {
+    placeStanding(STANDING_PAINTINGS[elements.scene.dataset.layout]);
+    return;
+  }
+  const firstYear = state.points[0].year;
+  const index = Math.min(Math.max(CURRENT_YEAR - firstYear, 0), state.points.length - 1);
+  elements.scene.dataset.stand = index <= (state.points.length - 1) / 2 ? "left" : "right";
+
+  const scene = elements.scene.getBoundingClientRect();
+  const chart = elements.chart.getBoundingClientRect();
+  const text = elements.characterCard.getBoundingClientRect();
+  const width = picture.clientWidth;
+  const height = picture.clientHeight;
+  const lowestScore = Math.min(...state.points.map((p) => p.score));
+  const lowest = chartView.convertToPixel({ seriesIndex: 1 }, [index, lowestScore])[1];
+
+  let center = chartView.convertToPixel({ seriesIndex: 1 }, [index, 50])[0];
+  const stacked = chart.width < STACKED_SCENE_WIDTH;
+  const margin = width * 0.5;
+  let least = margin;
+  let most = chart.width - margin;
+  if (!stacked && elements.scene.dataset.stand === "left") most = Math.min(most, text.left - chart.left - margin * 0.92);
+  if (!stacked && elements.scene.dataset.stand === "right") least = Math.max(least, text.right - chart.left + margin);
+  center = Math.min(Math.max(center, least), most);
+
+  const left = center - width * CHARACTER_FOOT.center;
+  const bottom = chart.top - scene.top + lowest + height * CHARACTER_FOOT.sink;
+  elements.scene.style.setProperty("--sun-x", `${Math.round(center)}px`);
+  picture.style.transform = `translate(${Math.round(left)}px, ${Math.round(bottom - height)}px)`;
+}
+
+// On a phone, a century squeezed into the screen flattens the curve, so start on about 20 years
 // around the person's current age; the slider or a pinch shows the rest. Wider screens show it all.
 function startingZoom() {
   if (elements.chart.clientWidth >= PHONE_CHART_WIDTH) return { start: 0, end: 100 };
@@ -558,9 +890,11 @@ function startingZoom() {
 
 function pixelsPerYear(zoom) {
   const visibleYears = Math.max(1, (state.points.length * (zoom.end - zoom.start)) / 100);
-  return (elements.chart.clientWidth - CHART_SIDE_MARGINS) / visibleYears;
+  return elements.chart.clientWidth / visibleYears;
 }
 
+// Alternating strips at the foot of the mountains, one per luck-cycle phase, each with its summary phrase in English
+// and the Chinese idiom below it, wrapped to fit.
 function phaseMarkArea(zoom = chartView.getOption().dataZoom[0]) {
   const yearWidth = pixelsPerYear(zoom);
   const lastIndex = state.points.length - 1;
@@ -580,11 +914,12 @@ function phaseMarkArea(zoom = chartView.getOption().dataZoom[0]) {
         {
           name: `${phase.phrase.en}\n${phase.phrase.zh}`,
           xAxis: String(startYear),
-          itemStyle: { color: i % 2 === 0 ? cssVar("--band") : "transparent" },
+          yAxis: phaseStripTop(),
+          itemStyle: { color: i % 2 === 0 ? cssVar("--ground-deep") : "transparent" },
           // Too narrow a sliver would show only a stray letter, so it gets no summary.
           label: { show: bandWidth >= MIN_PHASE_LABEL_WIDTH, width: Math.max(0, bandWidth - 4) },
         },
-        { xAxis: String(endYear) },
+        { xAxis: String(endYear), yAxis: chartMinScore() },
       ],
     ];
   });
@@ -593,12 +928,11 @@ function phaseMarkArea(zoom = chartView.getOption().dataZoom[0]) {
     silent: true,
     data,
     label: {
-      position: "insideTop",
-      distance: -50,
-      color: cssVar("--text-muted"),
+      position: "inside",
+      color: cssVar("--on-ground"),
       fontSize: CHART_TEXT_SIZE,
       lineHeight: 17,
-      overflow: "truncate",
+      overflow: "break", // a long summary takes a second line rather than losing its end
     },
   };
 }
@@ -621,6 +955,19 @@ function withMore(text, count) {
   return count > 1 ? `${text} +${count - 1} more` : text;
 }
 
+// On a small plate, so it stays readable over the sky, the mountains, or the character.
+function markerLabel(position) {
+  return {
+    position,
+    distance: 7,
+    fontSize: CHART_TEXT_SIZE,
+    color: cssVar("--text"),
+    backgroundColor: cssVar("--card"),
+    padding: [3, 6],
+    borderRadius: 4,
+  };
+}
+
 // One pin per year with the user's events, colored by their combined effect.
 function eventPin(year, events) {
   const point = state.points.find((p) => p.year === year);
@@ -638,7 +985,7 @@ function eventPin(year, events) {
       symbolRotate: isGood ? 0 : 180,
       symbolOffset: [0, isGood ? "-50%" : "50%"],
       itemStyle: { color: cssVar(isGood ? "--good" : "--hard") },
-      label: { position: isGood ? "top" : "bottom", fontSize: CHART_TEXT_SIZE, color: cssVar("--text") },
+      label: markerLabel(isGood ? "top" : "bottom"),
     },
   };
 }
@@ -655,7 +1002,7 @@ function forecastDiamond(point, text) {
       symbol: "diamond",
       symbolSize: 11,
       itemStyle: { color: cssVar("--accent"), borderColor: cssVar("--card"), borderWidth: 1 },
-      label: { position: side, fontSize: CHART_TEXT_SIZE, color: cssVar("--text-muted") },
+      label: markerLabel(side),
     },
   };
 }
@@ -677,6 +1024,7 @@ function chartMarkPoints(zoom = chartView.getOption().dataZoom[0]) {
   const phaseHasFollowUp = (point) =>
     state.followUps.some((f) => state.phases.some((ph) => inPhase(ph, f.year) && inPhase(ph, point.year)));
   for (const point of Bazi.keyFutureYears(state.points, state.phases, CURRENT_YEAR)) {
+    if (point.age >= FADE_FROM_AGE) continue; // lost in the fading end
     if (phaseHasFollowUp(point) || followUpsByYear.has(point.year)) continue;
     marks.push(forecastDiamond(point, `✦ ${Bazi.predictYear(point).short}`));
   }
@@ -692,8 +1040,8 @@ function chartMarkPoints(zoom = chartView.getOption().dataZoom[0]) {
     const index = mark.year - firstYear;
     const x = index * yearWidth;
     // A label centered on a marker near the chart's edge would be cut off, so it runs inward instead.
-    const roomLeft = (index - firstVisible) * yearWidth + CHART_GRID_LEFT;
-    const roomRight = (lastVisible - index) * yearWidth + CHART_SIDE_MARGINS - CHART_GRID_LEFT;
+    const roomLeft = (index - firstVisible) * yearWidth;
+    const roomRight = (lastVisible - index) * yearWidth;
     let align = "center";
     let from = x - width / 2;
     if (width / 2 > roomRight) {
@@ -731,8 +1079,28 @@ function bindChartClicks() {
     const point = state.points[index];
     if (!point) return;
     state.selectedYear = point.year;
-    renderYearDetail();
+    showYearDetail();
   });
+}
+
+// Opens the chosen year's explanation where it can be seen: the page glides down to it first, and its steps play once
+// it is there. If it is already in view, it simply plays.
+function showYearDetail() {
+  const top = elements.yearDetail.getBoundingClientRect().top;
+  if (top >= 0 && top < innerHeight * 0.5) {
+    renderYearDetail();
+    return;
+  }
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    window.removeEventListener("scrollend", show);
+    renderYearDetail();
+  };
+  window.addEventListener("scrollend", show);
+  setTimeout(show, 1000); // in case the browser never says the scroll ended
+  elements.yearDetail.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function renderYearDetail() {
@@ -759,20 +1127,34 @@ function renderYearDetail() {
   });
 }
 
-// Why this year scores what it does, one plain-English line per cause with its points.
+// Why this year scores what it does, one plain-English line per cause with its points. Under each line a bar on a
+// 0–100 scale moves the score from where the line before left it, so the year is built up step by step from 50; the
+// steps arrive one after another each time a year is opened.
 function yearExplanation(point) {
   const { lines, summary } = Bazi.explainYear(state.adjustedChart, point);
-  const items = lines
-    .map(
-      (line) => `<li><span class="explain-text">${withTermTips(line.text)}</span>
-        <span class="explain-points ${line.points > 0 ? "up" : line.points < 0 ? "down" : ""}">${
-          line.points ? signed(line.points) : "±0"
-        }</span></li>`,
-    )
-    .join("");
+  let running = 50;
+  const steps = lines.map((line, index) => {
+    const from = running;
+    running = Math.min(Math.max(running + line.points, 0), 100);
+    const direction = line.points > 0 ? "up" : line.points < 0 ? "down" : "";
+    return `<li style="--step: ${index + 1}">
+        <span class="explain-text">${withTermTips(line.text)}</span>
+        <span class="explain-points ${direction}">${line.points ? signed(line.points) : "±0"}</span>
+        <span class="explain-track" aria-hidden="true"><span class="explain-bar ${direction}"
+          style="--from: ${Math.min(from, running)}%; --size: ${Math.abs(running - from)}%"></span></span>
+      </li>`;
+  });
   return `<div class="year-explain">
     <p class="explain-title">Why ${point.year} looks like this</p>
-    <ul>${items}</ul>
+    <ul>
+      <li class="explain-start"><span class="explain-text">Every year starts at the middle.</span>
+        <span class="explain-points">50</span>
+        <span class="explain-track" aria-hidden="true"><span class="explain-dot" style="--at: 50%"></span></span></li>
+      ${steps.join("")}
+      <li class="explain-total" style="--step: ${lines.length + 1}"><span class="explain-text">This year's score</span>
+        <span class="explain-points">${point.score}</span>
+        <span class="explain-track" aria-hidden="true"><span class="explain-dot" style="--at: ${point.score}%"></span></span></li>
+    </ul>
     <p>${summary}</p>
   </div>`;
 }
@@ -834,12 +1216,18 @@ function renderChangeNote() {
     ${escapeHtml(state.lastChange)}. ${parts.length ? `It changed ${parts.join("; ")}.` : "Nothing changed much."}`;
 }
 
+// The events by year, except the one just added, which comes first, right under the Add event button, so it is seen
+// where it was made.
 function renderEvents() {
   const sorted = [...state.events].sort((a, b) => a.year - b.year);
+  const justAdded = sorted.findIndex((event) => event.id === state.justAddedId);
+  if (justAdded > 0) sorted.unshift(...sorted.splice(justAdded, 1));
   elements.eventEmpty.hidden = sorted.length > 0;
   elements.eventList.innerHTML = sorted
     .map(
-      (event) => `<li class="event ${event.impact > 0 ? "good" : "bad"}${event.id === state.editingId ? " editing" : ""}">
+      (event) => `<li class="event ${event.impact > 0 ? "good" : "bad"}${event.id === state.editingId ? " editing" : ""}${
+        event.id === state.justAddedId && state.justAddedGlow ? " just-added" : ""
+      }">
         <span class="event-year">${event.year}</span>
         <span class="event-title">${escapeHtml(event.title)}</span>
         <span class="event-impact">${eventDescription(event)}</span>
@@ -850,6 +1238,7 @@ function renderEvents() {
       </li>`,
     )
     .join("");
+  state.justAddedGlow = false;
 }
 
 function escapeHtml(text) {
@@ -900,6 +1289,7 @@ function recalculate() {
   state.points = Bazi.buildLifeCurve(chart, state.timeline, state.events, calibration);
   state.phases = Bazi.buildPhases(chart, state.points);
   state.followUps = Bazi.followUpForecasts(state.points, state.events, CURRENT_YEAR);
+  renderCharacter(chart);
   renderSummary(chart, yunStart, solarTime, state.strengthShift);
   renderChart();
   renderChangeNote();
@@ -924,6 +1314,7 @@ function showBirth(birth) {
   state.birthData = data;
   state.hourCandidates = birth.hourKnown ? null : hourCandidates(birth);
   state.previousPoints = null;
+  state.previewStem = null;
   state.chart = data.chart;
   state.timeline = data.timeline;
   // Drop events that fall outside a new birth date's range.
@@ -934,9 +1325,37 @@ function showBirth(birth) {
   elements.eventYear.min = first;
   elements.eventYear.max = last;
   elements.results.hidden = false;
+  elements.resultsBar.hidden = false;
   recalculate();
   chartView.resize();
+  placeCharacter();
 }
+
+// Adds the slashes and the colon while digits are typed at the end of the field; deleting, or typing in the middle,
+// is left alone, so a wrong digit can be taken back one at a time.
+for (const [field, type] of [[elements.birthDate, BirthInput.typeDate], [elements.birthTime, BirthInput.typeTime]]) {
+  field.addEventListener("input", (event) => {
+    if (field.selectionStart !== field.value.length) return;
+    field.value = type(field.value, event.inputType?.startsWith("delete"));
+  });
+}
+
+// The calendar button: it opens on the date already typed, if there is one, and a date picked there is written into
+// the text field as if typed.
+elements.birthDatePick.max = BirthInput.dateFromText(new Date().toLocaleDateString("en-CA").replaceAll("-", "/"));
+elements.birthDatePick.addEventListener("click", () => {
+  elements.birthDatePick.value = BirthInput.dateFromText(elements.birthDate.value) ?? "";
+  try {
+    elements.birthDatePick.showPicker();
+  } catch {
+    // Older browsers open it by themselves on a tap.
+  }
+});
+elements.birthDatePick.addEventListener("change", () => {
+  if (!elements.birthDatePick.value) return;
+  elements.birthDate.value = BirthInput.textFromDate(elements.birthDatePick.value);
+  elements.birthError.textContent = "";
+});
 
 elements.hourUnknown.addEventListener("change", () => {
   elements.birthTime.disabled = elements.hourUnknown.checked;
@@ -947,8 +1366,8 @@ elements.birthForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const genderInput = elements.birthForm.querySelector("input[name=gender]:checked");
   const birth = {
-    date: elements.birthDate.value,
-    time: elements.birthTime.value,
+    date: BirthInput.dateFromText(elements.birthDate.value) ?? "",
+    time: BirthInput.timeFromText(elements.birthTime.value) ?? "",
     hourKnown: !elements.hourUnknown.checked,
     place: elements.birthCountry.value
       ? { country: elements.birthCountry.value, region: elements.birthRegion.value, city: elements.birthCity.value }
@@ -960,14 +1379,75 @@ elements.birthForm.addEventListener("submit", (event) => {
   if (error) return;
 
   try {
-    showBirth(birth);
+    arrive(() => showBirth(birth));
   } catch (err) {
     console.error(err);
     elements.birthError.textContent = "Something went wrong reading that date. Please check it and try again.";
     return;
   }
+  state.atStart = false;
   save();
   elements.results.scrollIntoView({ behavior: "smooth" });
+});
+
+// Plays a character's arrival (style.css), even twice in a row: `show` puts it on the page, which takes its colors at
+// once, and the ink veil hands them out from the subject.
+function arrive(show) {
+  elements.scene.classList.remove("revealing");
+  document.documentElement.classList.add("arriving");
+  setTimeout(() => document.documentElement.classList.remove("arriving"), ARRIVAL_MS);
+  show();
+  void elements.scene.offsetWidth;
+  elements.scene.classList.add("revealing");
+  spreadInk();
+}
+
+// Shows another character from the gallery in the scene, in its own colors, or the user's own again with null.
+function showCharacter(stem) {
+  state.previewStem = stem === state.chart.dayStem ? null : stem;
+  arrive(() => {
+    renderCharacter(state.adjustedChart);
+    renderChart();
+    placeCharacter();
+  });
+  elements.results.scrollIntoView({ behavior: "smooth" });
+}
+
+elements.characterGallery.addEventListener("click", (event) => {
+  const pick = event.target.closest(".gallery-pick");
+  if (pick) showCharacter(pick.dataset.stem);
+});
+
+// Centers the ink veil's holes (style.css) on the painting's light and on the character's name, where they will be once
+// the page has scrolled the results to the top of the window, and starts them growing.
+function spreadInk() {
+  const veil = elements.inkVeil;
+  const results = elements.results.getBoundingClientRect();
+  const picture = elements.characterPicture.getBoundingClientRect();
+  const bloom = Characters.PAINTINGS[shownStem()]?.bloom ?? { x: 0.5, y: 0.5 };
+  const nameText = document.createRange();
+  nameText.selectNodeContents(elements.characterCard.querySelector(".character-zh"));
+  const name = nameText.getBoundingClientRect();
+  veil.style.setProperty("--hole-x", `${picture.left + picture.width * bloom.x}px`);
+  veil.style.setProperty("--hole-y", `${picture.top - results.top + picture.height * bloom.y}px`);
+  veil.style.setProperty("--name-x", `${name.left + name.width / 2}px`);
+  veil.style.setProperty("--name-y", `${name.top - results.top + name.height}px`);
+  veil.classList.remove("spreading");
+  void veil.offsetWidth;
+  veil.classList.add("spreading");
+  setTimeout(() => veil.classList.remove("spreading"), ARRIVAL_MS);
+}
+
+// Back to the page as it was before a birthday: no results, in ink, and still there after a refresh. Nothing saved is
+// lost, and the form keeps its birthday, so showing it again is one press.
+elements.backToStart.addEventListener("click", () => {
+  state.atStart = true;
+  state.previewStem = null;
+  save();
+  elements.results.hidden = true;
+  elements.resultsBar.hidden = true;
+  applyPalette();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
 elements.eventForm.addEventListener("submit", (event) => {
@@ -991,8 +1471,12 @@ elements.eventForm.addEventListener("submit", (event) => {
     const index = state.events.findIndex((e) => e.id === state.editingId);
     description = `editing "${state.events[index].title}"`;
     state.events[index] = { ...state.events[index], ...details };
+    state.justAddedId = null;
   } else {
-    state.events.push({ id: crypto.randomUUID(), ...details });
+    const id = crypto.randomUUID();
+    state.events.push({ id, ...details });
+    state.justAddedId = id;
+    state.justAddedGlow = true;
     description = `adding "${title}"`;
   }
   state.selectedYear = year;
@@ -1042,6 +1526,7 @@ elements.eventList.addEventListener("click", (event) => {
   if (button.dataset.id === state.editingId) stopEditing();
   const removed = state.events.find((e) => e.id === button.dataset.id);
   state.events = state.events.filter((e) => e.id !== button.dataset.id);
+  if (removed?.id === state.justAddedId) state.justAddedId = null;
   save();
   recalculateAfterChange(`deleting "${removed.title}"`);
 });
@@ -1052,37 +1537,15 @@ window.addEventListener("resize", () => {
   chartView.resize();
   if (state.points.length) renderChart();
 });
-window
-  .matchMedia("(prefers-color-scheme: dark)")
-  .addEventListener("change", () => state.points.length && renderChart());
 
-// ---------- Theme ----------
+// ---------- Colors ----------
 
-// "auto" follows the computer's light or dark setting; "light" and "dark" override it.
-function applyTheme(theme) {
-  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-  else delete document.documentElement.dataset.theme;
-  if (state.points.length) renderChart();
-}
-
-function setUpThemePicker() {
-  const picker = document.getElementById("theme-picker");
-  let saved = "auto";
-  try {
-    saved = localStorage.getItem(THEME_KEY) || "auto";
-  } catch {
-    // Storage blocked: start with the computer's setting.
+// Paints the whole site in the colors of the visitor's character, or warm ink before there is one. The chart reads its
+// colors when it is drawn, so draw it after this.
+function applyPalette(stem) {
+  for (const [name, value] of Object.entries(Characters.palette(stem))) {
+    document.documentElement.style.setProperty(name, value);
   }
-  picker.value = saved;
-  applyTheme(saved);
-  picker.addEventListener("change", () => {
-    applyTheme(picker.value);
-    try {
-      localStorage.setItem(THEME_KEY, picker.value);
-    } catch {
-      // Storage blocked: the theme still applies until the page is closed.
-    }
-  });
 }
 
 // ---------- Start ----------
@@ -1108,6 +1571,7 @@ function fillCities() {
 // Each select is usable only once the one before it is chosen and the birth time is known.
 function updatePlaceSelects() {
   const unknown = elements.hourUnknown.checked;
+  elements.placeSearch.disabled = unknown;
   elements.birthCountry.disabled = unknown;
   elements.birthRegion.disabled = unknown || !elements.birthCountry.value;
   elements.birthCity.disabled = unknown || !elements.birthRegion.value;
@@ -1124,8 +1588,80 @@ function showSavedPlace(place) {
   updatePlaceSelects();
 }
 
+// ---------- Place search ----------
+
+// The place search: typing lists matching places under the field; choosing one (click, or arrows and Enter) fills the
+// three selects below, which still work on their own.
+const placeSearch = { matches: [], active: -1 };
+
+function showPlaceMatches() {
+  const { matches, active } = placeSearch;
+  elements.placeResults.innerHTML = matches.length
+    ? matches.map((place, i) => `<li role="option" id="place-option-${i}" aria-selected="${i === active}" data-index="${i}">
+        <strong>${place.city}</strong> · ${place.region === place.city ? "" : `${place.region}, `}${place.country}</li>`).join("")
+    : `<li class="place-none">No city found. Try the English or pinyin name, or choose below.</li>`;
+  const open = elements.placeSearch.value.trim() !== "";
+  elements.placeResults.hidden = !open;
+  elements.placeSearch.setAttribute("aria-expanded", String(open && matches.length > 0));
+  if (active >= 0) elements.placeSearch.setAttribute("aria-activedescendant", `place-option-${active}`);
+  else elements.placeSearch.removeAttribute("aria-activedescendant");
+}
+
+function closePlaceMatches() {
+  placeSearch.matches = [];
+  placeSearch.active = -1;
+  elements.placeResults.hidden = true;
+  elements.placeSearch.setAttribute("aria-expanded", "false");
+  elements.placeSearch.removeAttribute("aria-activedescendant");
+}
+
+function choosePlace(place) {
+  showSavedPlace(place);
+  elements.placeSearch.value = `${place.city}, ${place.country}`;
+  closePlaceMatches();
+}
+
+function setUpPlaceSearch() {
+  elements.placeSearch.addEventListener("input", () => {
+    placeSearch.matches = BirthInput.findPlaces(elements.placeSearch.value, BIRTH_COUNTRIES);
+    placeSearch.active = placeSearch.matches.length ? 0 : -1;
+    showPlaceMatches();
+  });
+  elements.placeSearch.addEventListener("keydown", (event) => {
+    const { matches } = placeSearch;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      if (!matches.length) return;
+      event.preventDefault();
+      const step = event.key === "ArrowDown" ? 1 : -1;
+      placeSearch.active = (placeSearch.active + step + matches.length) % matches.length;
+      showPlaceMatches();
+    } else if (event.key === "Enter") {
+      // Enter chooses a place rather than submitting the form.
+      if (elements.placeResults.hidden) return;
+      event.preventDefault();
+      if (placeSearch.active >= 0) choosePlace(matches[placeSearch.active]);
+    } else if (event.key === "Escape") {
+      closePlaceMatches();
+    }
+  });
+  // mousedown, not click, so the choice lands before the field loses focus and closes the list.
+  elements.placeResults.addEventListener("mousedown", (event) => {
+    const option = event.target.closest("[data-index]");
+    if (!option) return;
+    event.preventDefault();
+    choosePlace(placeSearch.matches[Number(option.dataset.index)]);
+  });
+  elements.placeSearch.addEventListener("blur", closePlaceMatches);
+}
+
 function fillBirthPlaces() {
   for (const country of BIRTH_COUNTRIES) elements.birthCountry.add(new Option(country.name, country.name));
+  // Choosing in the selects by hand leaves the search field's last place behind, so it is cleared.
+  for (const select of [elements.birthCountry, elements.birthRegion, elements.birthCity]) {
+    select.addEventListener("change", () => {
+      elements.placeSearch.value = "";
+    });
+  }
   elements.birthCountry.addEventListener("change", () => {
     fillRegions();
     fillCities();
@@ -1153,8 +1689,11 @@ function setUpEventForm() {
 }
 
 function start() {
-  setUpThemePicker();
+  applyPalette();
+  // Two frames: after the first paint, so opening the page doesn't ease in from the stylesheet's colors.
+  requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("colors-ease")));
   fillBirthPlaces();
+  setUpPlaceSearch();
   setUpEventForm();
   if (typeof Solar === "undefined" || typeof echarts === "undefined") {
     elements.birthError.textContent = "The chart tools didn't load. Check your internet connection and refresh the page.";
@@ -1163,7 +1702,7 @@ function start() {
   const saved = loadSaved();
   if (!saved) return;
 
-  elements.birthDate.value = saved.birth.date;
+  elements.birthDate.value = BirthInput.textFromDate(saved.birth.date);
   elements.birthTime.value = saved.birth.time || "";
   elements.hourUnknown.checked = !saved.birth.hourKnown;
   elements.birthTime.disabled = !saved.birth.hourKnown;
@@ -1171,6 +1710,10 @@ function start() {
   const genderInput = elements.birthForm.querySelector(`input[name=gender][value=${saved.birth.gender}]`);
   if (genderInput) genderInput.checked = true;
   state.events = Array.isArray(saved.events) ? saved.events : [];
+  if (saved.atStart) {
+    state.atStart = true;
+    return;
+  }
   try {
     showBirth(saved.birth);
   } catch (err) {

@@ -12,27 +12,37 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Noto+Sans+SC:wght@400;600&family=Noto+Serif+SC:wght@600;900&display=swap"
     />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <header class="page-header">
-      <div class="header-top">
+      <svg class="header-hills" viewBox="0 0 1600 440" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="hill-far" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="hill-far" /><stop offset="0.75" class="hill-far hill-mist" />
+          </linearGradient>
+          <linearGradient id="hill-mid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="hill-mid" /><stop offset="0.8" class="hill-mid hill-mist" />
+          </linearGradient>
+          <linearGradient id="hill-near" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" class="hill-near" /><stop offset="0.9" class="hill-near hill-mist" />
+          </linearGradient>
+        </defs>
+        <g id="hills">
+          <path fill="url(#hill-far)" d="M0 266Q0 266 4 264Q8 262 12 260Q16 258 20 255Q24 252 28 249Q32 246 36 243Q40 241 44 238Q48 236 52 233Q56 230 60 226Q64 222 68 217Q72 213 76 209Q80 205 84 203Q88 200 92 200Q96 199 100 199Q104 199 108 198Q112 197 116 196Q120 194 124 193Q128 191 132 191Q136 192 140 193Q144 195 148 198Q152 200 156 202Q160 205 164 206Q168 208 172 210Q176 211 180 214Q184 216 188 220Q192 224 196 228Q200 232 204 236Q208 240 212 241Q216 243 220 244Q224 244 228 244Q232 244 236 244Q240 245 244 247Q248 248 252 250Q256 252 260 254Q264 256 268 258Q272 259 276 261Q280 262 284 264Q288 266 292 269Q296 271 300 273Q304 276 308 277Q312 279 316 279Q320 278 324 276Q328 273 332 271Q336 268 340 266Q344 265 348 263Q352 262 356 261Q360 261 364 259Q368 258 372 256Q376 253 380 251Q384 249 388 247Q392 245 396 244Q400 242 404 241Q408 239 412 237Q416 235 420 232Q424 229 428 227Q432 225 436 226Q440 226 444 229Q448 232 452 236Q456 240 460 244Q464 248 468 251Q472 255 476 257Q480 260 484 263Q488 266 492 269Q496 272 500 276Q504 279 508 282Q512 285 516 288Q520 290 524 292Q528 294 532 296Q536 297 540 299Q544 301 548 302Q552 304 556 304Q560 305 564 305Q568 305 572 305Q576 305 580 303Q584 302 588 300Q592 298 596 297Q600 295 604 293Q608 291 612 289Q616 287 620 285Q624 283 628 280Q632 278 636 275Q640 273 644 271Q648 269 652 268Q656 266 660 265Q664 263 668 261Q672 259 676 255Q680 252 684 248Q688 244 692 240Q696 237 700 235Q704 232 708 231Q712 229 716 228Q720 226 724 224Q728 222 732 219Q736 217 740 214Q744 212 748 211Q752 209 756 208Q760 207 764 208Q768 208 772 208Q776 208 780 207Q784 207 788 207Q792 207 796 209Q800 212 804 216Q808 220 812 225Q816 229 820 234Q824 238 828 242Q832 245 836 248Q840 251 844 254Q848 258 852 261Q856 265 860 268Q864 271 868 274Q872 276 876 278Q880 280 884 281Q888 282 892 284Q896 285 900 284Q904 282 908 281Q912 280 916 278Q920 277 924 274Q928 271 932 267Q936 264 940 259Q944 254 948 250Q952 245 956 241Q960 237 964 234Q968 230 972 226Q976 223 980 219Q984 215 988 211Q992 207 996 204Q1000 202 1004 200Q1008 199 1012 197Q1016 196 1020 195Q1024 193 1028 190Q1032 186 1036 182Q1040 178 1044 174Q1048 170 1052 167Q1056 164 1060 164Q1064 164 1068 167Q1072 169 1076 172Q1080 174 1084 176Q1088 178 1092 180Q1096 182 1100 185Q1104 188 1108 191Q1112 195 1116 198Q1120 202 1124 205Q1128 208 1132 209Q1136 211 1140 213Q1144 215 1148 213Q1152 211 1156 208Q1160 206 1164 204Q1168 203 1172 202Q1176 202 1180 201Q1184 200 1188 198Q1192 197 1196 195Q1200 194 1204 197Q1208 199 1212 201Q1216 204 1220 206Q1224 207 1228 209Q1232 210 1236 210Q1240 210 1244 211Q1248 211 1252 213Q1256 215 1260 218Q1264 222 1268 226Q1272 230 1276 233Q1280 236 1284 238Q1288 240 1292 242Q1296 243 1300 244Q1304 246 1308 248Q1312 249 1316 252Q1320 254 1324 257Q1328 259 1332 261Q1336 263 1340 264Q1344 266 1348 268Q1352 269 1356 269Q1360 269 1364 268Q1368 268 1372 267Q1376 266 1380 264Q1384 262 1388 259Q1392 255 1396 251Q1400 246 1404 242Q1408 238 1412 234Q1416 230 1420 227Q1424 224 1428 220Q1432 217 1436 213Q1440 209 1444 205Q1448 201 1452 198Q1456 195 1460 193Q1464 190 1468 189Q1472 187 1476 186Q1480 184 1484 181Q1488 179 1492 175Q1496 172 1500 170Q1504 169 1508 170Q1512 171 1516 174Q1520 177 1524 181Q1528 185 1532 189Q1536 192 1540 195Q1544 198 1548 201Q1552 204 1556 206Q1560 209 1564 212Q1568 216 1572 219Q1576 223 1580 225Q1584 228 1588 230Q1592 231 1596 233L1600 234V440H0Z" />
+          <path fill="url(#hill-mid)" d="M0 249Q0 249 4 249Q8 249 12 249Q16 249 20 251Q24 252 28 254Q32 257 36 261Q40 265 44 269Q48 273 52 277Q56 280 60 282Q64 285 68 286Q72 288 76 291Q80 294 84 297Q88 300 92 304Q96 308 100 312Q104 315 108 318Q112 321 116 324Q120 327 124 329Q128 332 132 335Q136 338 140 340Q144 343 148 345Q152 347 156 348Q160 349 164 349Q168 349 172 348Q176 348 180 346Q184 345 188 344Q192 343 196 342Q200 341 204 339Q208 338 212 337Q216 335 220 333Q224 332 228 330Q232 328 236 327Q240 326 244 324Q248 323 252 322Q256 320 260 318Q264 315 268 313Q272 310 276 308Q280 305 284 304Q288 303 292 303Q296 302 300 302Q304 302 308 301Q312 300 316 298Q320 297 324 294Q328 292 332 291Q336 290 340 290Q344 289 348 289Q352 290 356 289Q360 289 364 289Q368 288 372 288Q376 288 380 289Q384 290 388 292Q392 295 396 298Q400 301 404 303Q408 306 412 308Q416 309 420 310Q424 312 428 313Q432 314 436 315Q440 317 444 319Q448 321 452 323Q456 325 460 327Q464 329 468 330Q472 332 476 333Q480 334 484 336Q488 338 492 339Q496 341 500 343Q504 344 508 345Q512 346 516 346Q520 346 524 343Q528 340 532 336Q536 333 540 329Q544 326 548 322Q552 319 556 316Q560 313 564 310Q568 306 572 302Q576 298 580 295Q584 291 588 288Q592 285 596 283Q600 280 604 277Q608 275 612 271Q616 267 620 263Q624 259 628 254Q632 250 636 248Q640 245 644 247Q648 248 652 251Q656 253 660 255Q664 258 668 259Q672 260 676 260Q680 260 684 261Q688 261 692 262Q696 264 700 265Q704 267 708 268Q712 270 716 271Q720 273 724 274Q728 275 732 278Q736 280 740 283Q744 287 748 291Q752 296 756 300Q760 304 764 308Q768 311 772 314Q776 316 780 318Q784 319 788 321Q792 323 796 324Q800 325 804 324Q808 323 812 322Q816 321 820 319Q824 317 828 316Q832 314 836 312Q840 311 844 310Q848 309 852 308Q856 308 860 307Q864 307 868 305Q872 303 876 301Q880 299 884 296Q888 294 892 292Q896 291 900 292Q904 292 908 294Q912 297 916 299Q920 301 924 303Q928 305 932 307Q936 309 940 312Q944 314 948 317Q952 320 956 322Q960 325 964 327Q968 329 972 330Q976 331 980 331Q984 332 988 333Q992 334 996 335Q1000 336 1004 338Q1008 340 1012 342Q1016 344 1020 345Q1024 346 1028 347Q1032 348 1036 348Q1040 348 1044 349Q1048 349 1052 349Q1056 349 1060 349Q1064 348 1068 346Q1072 344 1076 342Q1080 340 1084 337Q1088 334 1092 332Q1096 330 1100 328Q1104 326 1108 325Q1112 324 1116 322Q1120 321 1124 319Q1128 316 1132 313Q1136 310 1140 306Q1144 303 1148 299Q1152 296 1156 292Q1160 289 1164 286Q1168 283 1172 279Q1176 275 1180 271Q1184 266 1188 262Q1192 258 1196 255Q1200 253 1204 251Q1208 249 1212 248Q1216 247 1220 245Q1224 243 1228 240Q1232 237 1236 233Q1240 229 1244 226Q1248 223 1252 221Q1256 219 1260 219Q1264 218 1268 218Q1272 218 1276 218Q1280 218 1284 218Q1288 217 1292 219Q1296 221 1300 224Q1304 228 1308 232Q1312 236 1316 239Q1320 243 1324 245Q1328 248 1332 249Q1336 249 1340 250Q1344 250 1348 251Q1352 252 1356 254Q1360 256 1364 259Q1368 263 1372 266Q1376 269 1380 271Q1384 273 1388 275Q1392 277 1396 274Q1400 272 1404 269Q1408 266 1412 264Q1416 262 1420 260Q1424 258 1428 256Q1432 255 1436 255Q1440 255 1444 256Q1448 256 1452 259Q1456 261 1460 264Q1464 268 1468 271Q1472 275 1476 278Q1480 281 1484 283Q1488 284 1492 284Q1496 285 1500 285Q1504 286 1508 287Q1512 288 1516 290Q1520 292 1524 293Q1528 294 1532 295Q1536 296 1540 298Q1544 299 1548 300Q1552 302 1556 305Q1560 308 1564 311Q1568 314 1572 317Q1576 320 1580 323Q1584 325 1588 327Q1592 328 1596 330L1600 331V440H0Z" />
+          <path fill="url(#hill-near)" d="M0 366Q0 366 4 363Q8 361 12 359Q16 357 20 355Q24 353 28 351Q32 349 36 346Q40 343 44 341Q48 339 52 337Q56 336 60 336Q64 336 68 337Q72 338 76 339Q80 339 84 339Q88 339 92 339Q96 339 100 339Q104 339 108 340Q112 341 116 343Q120 344 124 346Q128 347 132 349Q136 350 140 351Q144 352 148 354Q152 355 156 357Q160 359 164 362Q168 365 172 367Q176 370 180 372Q184 374 188 375Q192 376 196 377Q200 378 204 379Q208 380 212 382Q216 383 220 385Q224 387 228 389Q232 391 236 392Q240 394 244 395Q248 396 252 396Q256 397 260 398Q264 398 268 399Q272 400 276 400Q280 400 284 400Q288 400 292 400Q296 399 300 398Q304 398 308 397Q312 397 316 396Q320 395 324 395Q328 394 332 393Q336 392 340 391Q344 389 348 388Q352 386 356 384Q360 382 364 380Q368 378 372 377Q376 375 380 373Q384 371 388 368Q392 366 396 363Q400 360 404 357Q408 355 412 353Q416 351 420 351Q424 350 428 350Q432 350 436 349Q440 348 444 346Q448 344 452 341Q456 339 460 336Q464 334 468 332Q472 330 476 328Q480 326 484 324Q488 323 492 320Q496 318 500 315Q504 313 508 311Q512 310 516 310Q520 310 524 312Q528 314 532 317Q536 319 540 320Q544 322 548 322Q552 322 556 323Q560 323 564 325Q568 327 572 329Q576 332 580 336Q584 339 588 342Q592 345 596 348Q600 351 604 354Q608 356 612 359Q616 362 620 365Q624 368 628 371Q632 374 636 376Q640 378 644 379Q648 380 652 381Q656 382 660 382Q664 383 668 384Q672 385 676 387Q680 388 684 390Q688 392 692 393Q696 394 700 395Q704 395 708 396Q712 396 716 396Q720 396 724 396Q728 396 732 396Q736 397 740 396Q744 396 748 396Q752 395 756 395Q760 394 764 394Q768 394 772 394Q776 395 780 395Q784 396 788 396Q792 397 796 396Q800 395 804 394Q808 393 812 391Q816 389 820 388Q824 386 828 384Q832 383 836 381Q840 379 844 377Q848 374 852 372Q856 369 860 366Q864 364 868 362Q872 360 876 359Q880 358 884 357Q888 356 892 355Q896 354 900 352Q904 350 908 348Q912 345 916 343Q920 341 924 340Q928 339 932 338Q936 338 940 338Q944 337 948 337Q952 337 956 336Q960 335 964 335Q968 335 972 335Q976 336 980 337Q984 339 988 341Q992 342 996 343Q1000 343 1004 343Q1008 342 1012 341Q1016 340 1020 340Q1024 339 1028 340Q1032 341 1036 343Q1040 345 1044 347Q1048 349 1052 351Q1056 352 1060 353Q1064 355 1068 356Q1072 358 1076 360Q1080 361 1084 364Q1088 366 1092 367Q1096 369 1100 370Q1104 371 1108 371Q1112 372 1116 373Q1120 373 1124 375Q1128 376 1132 378Q1136 380 1140 382Q1144 383 1148 385Q1152 386 1156 387Q1160 388 1164 388Q1168 388 1172 389Q1176 389 1180 389Q1184 390 1188 390Q1192 391 1196 391Q1200 391 1204 391Q1208 390 1212 389Q1216 387 1220 386Q1224 385 1228 384Q1232 384 1236 383Q1240 383 1244 383Q1248 383 1252 382Q1256 381 1260 380Q1264 378 1268 377Q1272 375 1276 373Q1280 372 1284 371Q1288 370 1292 369Q1296 368 1300 367Q1304 367 1308 365Q1312 364 1316 362Q1320 361 1324 360Q1328 359 1332 359Q1336 359 1340 359Q1344 358 1348 358Q1352 357 1356 356Q1360 354 1364 351Q1368 349 1372 347Q1376 345 1380 343Q1384 342 1388 342Q1392 342 1396 343Q1400 343 1404 344Q1408 346 1412 347Q1416 348 1420 349Q1424 350 1428 352Q1432 353 1436 355Q1440 357 1444 359Q1448 361 1452 362Q1456 363 1460 363Q1464 363 1468 362Q1472 362 1476 362Q1480 362 1484 363Q1488 365 1492 366Q1496 368 1500 369Q1504 371 1508 372Q1512 372 1516 373Q1520 373 1524 373Q1528 373 1532 373Q1536 374 1540 375Q1544 375 1548 376Q1552 377 1556 377Q1560 377 1564 377Q1568 377 1572 378Q1576 378 1580 379Q1584 380 1588 382Q1592 383 1596 385L1600 387V440H0Z" />
+        </g>
+      </svg>
+      <div class="header-content">
         <h1>Life Curve</h1>
-        <label class="theme-picker">
-          Theme
-          <select id="theme-picker">
-            <option value="auto">Auto (match my computer)</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
+        <p class="tagline">
+          Which of ten characters are you, and when are your big years? Enter your birthday, add your own life events,
+          and find out. A birthday game from Chinese culture, just for fun.
+        </p>
       </div>
-      <p class="tagline">
-        Enter when you were born to see the ups and downs of your life, read from your Chinese Bazi (八字) chart.
-        Then add the things you did or that happened to you, and watch your future change.
-      </p>
     </header>
 
     <main>
@@ -100,17 +110,41 @@
         <h2 id="birth-heading"><span class="section-badge" aria-hidden="true">生</span>When were you born?</h2>
         <form id="birth-form" novalidate>
           <div class="field-row">
-            <label class="field">
-              <span>Birth date</span>
-              <input type="date" id="birth-date" min="1901-01-01" max="2099-12-31" required />
-            </label>
+            <div class="field">
+              <label for="birth-date">Birth date</label>
+              <div class="date-entry">
+                <input type="text" id="birth-date" inputmode="numeric" autocomplete="bday" placeholder="YYYY/MM/DD" maxlength="10" required />
+                <span class="date-pick" title="Choose from a calendar">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"
+                    fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor"
+                    stroke-width="1.8" stroke-linecap="round"/></svg>
+                  <input type="date" id="birth-date-pick" min="1901-01-01" aria-label="Choose your birth date from a calendar" />
+                </span>
+              </div>
+            </div>
             <label class="field">
               <span>Birth time</span>
-              <input type="time" id="birth-time" />
+              <input type="text" id="birth-time" inputmode="numeric" placeholder="HH:MM (24-hour)" maxlength="5" />
             </label>
           </div>
           <fieldset class="field">
             <legend>Birth place <span class="muted">(nearest city, for true solar time)</span></legend>
+            <div class="place-search">
+              <label class="field">
+                <span>Search for a city, or choose below</span>
+                <input
+                  type="text"
+                  id="place-search"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="place-results"
+                  autocomplete="off"
+                  placeholder="e.g. Chengdu, Sichuan, Toronto"
+                />
+              </label>
+              <ul class="place-results" id="place-results" role="listbox" hidden></ul>
+            </div>
             <div class="field-row place-row">
               <label class="field">
                 <span>Country or region</span>
@@ -140,23 +174,52 @@
             </div>
           </fieldset>
           <p class="error" id="birth-error" role="alert"></p>
-          <button type="submit" class="primary">Show my life curve</button>
+          <button type="submit" class="primary">Show my character and life curve</button>
         </form>
       </section>
 
+      <div class="results-bar" id="results-bar" hidden>
+        <button type="button" class="back-to-start" id="back-to-start">← Back to start</button>
+      </div>
+
       <div id="results" hidden>
-        <section class="card section section-curve" aria-labelledby="curve-heading">
-          <h2 id="curve-heading"><span class="section-badge" aria-hidden="true">运</span>Your life curve</h2>
-          <ul class="legend-chips" aria-label="How to read the curve">
-            <li><span class="chip-swatch good-swatch"></span>Good stretch</li>
-            <li><span class="chip-swatch hard-swatch"></span>Harder stretch</li>
-            <li><span class="chip-swatch pin-swatch"></span>Your event</li>
-            <li><span class="chip-icon forecast-label">✦</span>Key year ahead</li>
-            <li><span class="chip-icon">👆</span>Tap a year to read it</li>
-          </ul>
-          <div id="chart" class="life-chart"></div>
-          <p class="change-note" id="change-note" aria-live="polite" hidden></p>
-          <div id="year-detail" class="year-detail" aria-live="polite"></div>
+        <section class="scene" id="scene" aria-labelledby="character-heading">
+          <div class="scene-text">
+            <h2 id="character-heading">Your character</h2>
+            <div id="character-card"></div>
+          </div>
+          <div class="scene-stand" id="character-picture"></div>
+          <div class="scene-rain" aria-hidden="true"></div>
+          <div class="scene-ground">
+            <div class="scene-glow" aria-hidden="true"></div>
+            <div class="scene-sun" id="scene-sun" aria-hidden="true"></div>
+            <svg class="scene-hills" viewBox="0 0 1600 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <use href="#hills" />
+            </svg>
+            <div class="scene-mist" aria-hidden="true"></div>
+              <div id="chart" class="life-chart"></div>
+            <div class="scene-ground-content">
+              <h2>Your life curve</h2>
+              <p class="section-lead" id="curve-lead"></p>
+              <ul class="legend-chips" aria-label="How to read the curve">
+                <li><span class="chip-swatch good-swatch"></span>Peak: a good stretch</li>
+                <li><span class="chip-swatch hard-swatch"></span>Valley: a harder stretch</li>
+                <li><span class="chip-swatch pin-swatch"></span>Your event</li>
+                <li><span class="chip-icon forecast-label">✦</span>Key year ahead</li>
+                <li><span class="chip-icon" aria-hidden="true">👆</span>Tap a year to read it</li>
+                <li class="zoom-hint"><span class="chip-icon" aria-hidden="true">🔍</span>Pinch, or Ctrl + scroll, to zoom</li>
+              </ul>
+              <p class="change-note" id="change-note" aria-live="polite" hidden></p>
+              <div id="year-detail" class="year-detail" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card section section-gallery">
+          <details class="explainer">
+            <summary>Meet all ten characters</summary>
+            <ul id="character-gallery" class="character-gallery"></ul>
+          </details>
         </section>
 
         <section class="card section section-events" aria-labelledby="events-heading">
@@ -202,15 +265,15 @@
             </div>
           </form>
           <p class="error" id="event-error" role="alert"></p>
+          <ul class="event-list" id="event-list"></ul>
           <p class="muted empty" id="event-empty">
             No events yet. Try adding something that already happened and watch the curve move.
           </p>
-          <ul class="event-list" id="event-list"></ul>
           <p class="calibration" id="calibration-note" aria-live="polite"></p>
         </section>
 
         <section class="card section section-chart" aria-labelledby="chart-info-heading">
-          <h2 id="chart-info-heading"><span class="section-badge" aria-hidden="true">命</span>Your Bazi chart</h2>
+          <h2 id="chart-info-heading"><span class="section-badge" aria-hidden="true">柱</span>Your Bazi chart</h2>
           <p class="muted section-lead">Where your curve comes from: the moment you were born, written in Bazi.</p>
           <div class="chart-info">
             <div>
@@ -263,12 +326,16 @@
 
     <footer class="page-footer muted">
       Just for fun: your future is yours to make. Your data stays in your own browser.
+      Paintings made with AI (Recraft).
     </footer>
 
+    <div class="ink-veil" id="ink-veil" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.7/lunar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
     <script src="src/places.js"></script>
     <script src="src/bazi.js"></script>
+    <script src="src/characters.js"></script>
+    <script src="src/birth-input.js"></script>
     <script src="src/app.js"></script>
   </body>
 </html>

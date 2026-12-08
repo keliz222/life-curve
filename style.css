@@ -1,68 +1,57 @@
+/* Modern boxes, Chinese contents: big calm color blocks, the characters (甲木), and a scene where the person's
+   character stands on mountains drawn from their own curve. The colors are traditional Chinese ones, mostly from
+   china-color.vercel.app (山嵐 sky, 淥波 header, 吉量 cards, 石綠, 空青, 佛赤…), softened or deepened where text needs it.
+   The site is always dark, like the paintings, and takes its colors from the visitor's character: the values below are
+   only the start, before applyPalette() in app.js paints over them. Nothing aged or gilded: the site is a game, and
+   shouldn't look like a fortune-teller's. */
 :root {
-  --font: Roboto, "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
-  --bg: #faf6ef;
-  --card: #ffffff;
-  --text: #2b2420;
-  --text-muted: #7a6e64;
-  --border: #e7ddd0;
-  --grid: #eee6da;
-  --band: rgba(201, 154, 46, 0.08);
-  --accent: #c99a2e;
-  --primary: #b3322b;
-  --primary-text: #ffffff;
-  --good: #2e9b5f;
-  --hard: #d2412f;
-  --wood: #3f9a52;
-  --fire: #d6453a;
-  --earth: #a7772f;
-  --metal: #8a8f98;
-  --water: #2f6fb5;
-  --error: #c0392b;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171311;
-    --card: #221c19;
-    --text: #f1e9df;
-    --text-muted: #a99d91;
-    --border: #3a312b;
-    --grid: #322a25;
-    --band: rgba(224, 180, 76, 0.07);
-    --accent: #e0b44c;
-    --primary: #d04a3f;
-    --good: #3cbf78;
-    --hard: #ef5a46;
-    --wood: #5bbf6e;
-    --fire: #ef6457;
-    --earth: #cf9a4a;
-    --metal: #b2b7bf;
-    --water: #5b9be0;
-    --error: #ff7a6b;
-    color-scheme: dark;
-  }
-}
-
-/* Chosen with the Theme menu: dark even when the computer is in light mode. */
-:root[data-theme="dark"] {
-  --bg: #171311;
-  --card: #221c19;
-  --text: #f1e9df;
-  --text-muted: #a99d91;
-  --border: #3a312b;
-  --grid: #322a25;
-  --band: rgba(224, 180, 76, 0.07);
-  --accent: #e0b44c;
-  --primary: #d04a3f;
-  --good: #3cbf78;
-  --hard: #ef5a46;
-  --wood: #5bbf6e;
-  --fire: #ef6457;
-  --earth: #cf9a4a;
-  --metal: #b2b7bf;
-  --water: #5b9be0;
-  --error: #ff7a6b;
+  --font: "Albert Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --zh: "Noto Serif SC", "Songti SC", serif;
+  --bg: #1a2225;
+  --card: #262f31;
+  --field: #1a2225;
+  --picture: #3a4448;
+  --card-sky: #2d3c44;
+  --card-haze: #4b4653;
+  --text: #e6e8da;
+  --text-muted: #aab7a8;
+  --border: #46504f;
+  --grid: #384241;
+  --band: rgba(155, 180, 150, 0.1);
+  --accent: #d1b36d;
+  --primary: #a9553f;
+  --link: #e2a085;
+  --primary-text: #f5f2e9;
+  --good: #8fbfa6;
+  --hard: #e2a085;
+  --wood: #9bb496;
+  --fire: #e2a085;
+  --earth: #d0ab84;
+  --metal: #b2bfc3;
+  --water: #93b3cf;
+  --pine: #9bb496;
+  --error: #f0998c;
+  --hero: linear-gradient(to bottom, #28363d, #5c4b55);
+  --on-hero: #e6e8da;
+  --sky: #28363d;
+  --hill-far: #6b5868;
+  --hill-mid: #4c4a5e;
+  --hill-near: #36414d;
+  --glow: linear-gradient(to bottom, transparent, rgba(98, 88, 112, 0.5) 46%, rgba(190, 122, 98, 0.72) 74%, rgba(222, 150, 98, 0.8) 92%);
+  --mist: rgba(104, 82, 92, 0.42);
+  /* Sunset: low amber from the right, dusk blue on the far side. */
+  --light: linear-gradient(245deg, rgba(255, 176, 104, 0.85), transparent 52%, rgba(24, 32, 72, 0.6));
+  --picture-filter: brightness(0.86) saturate(0.88);
+  --sun: linear-gradient(to bottom, rgba(244, 196, 128, 0.72), rgba(232, 164, 118, 0.44) 24%, rgba(220, 146, 114, 0.2) 52%, rgba(214, 140, 110, 0) 84%);
+  --peak: #66708c;
+  --slope: #4c6468;
+  --valley: rgba(96, 60, 66, 0.5);
+  --ground: #202b2d;
+  --ground-deep: #182224;
+  --on-ground: #e6e8da;
+  --on-ground-faint: rgba(230, 232, 218, 0.25);
+  --zh-color: #e2a085;
+  --moon: radial-gradient(circle, #6d655a 0 25%, rgba(109, 101, 90, 0.12) 26%, rgba(109, 101, 90, 0.04) 40%, transparent 66%);
   color-scheme: dark;
 }
 
@@ -76,69 +65,97 @@ body {
   color: var(--text);
   font-family: var(--font);
   font-size: 16px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.6;
 }
 
 main,
-.page-header,
-.calibration {
-  margin: 12px 0 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: var(--bg);
-}
-
 .page-footer {
-  max-width: 960px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 16px;
 }
 
+.calibration {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--band);
+}
+
+.calibration:empty {
+  display: none;
+}
+
 .page-header {
-  padding-top: 32px;
-  padding-bottom: 8px;
+  position: relative;
+  overflow: hidden;
+  background: var(--hero);
+  color: var(--on-hero);
 }
 
-.header-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+/* A moon behind the header's hills, in the colors of the visitor's character. The hills stretch with the screen but keep
+   their height, so they hide the same lower part of the moon at every width. */
+.page-header::before {
+  content: "";
+  position: absolute;
+  right: max(-40px, calc(50% - 620px));
+  top: 4px;
+  width: 440px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--moon);
 }
 
-.theme-picker {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--text-muted);
+.header-hills {
+  position: absolute;
+  left: 0;
+  bottom: -120px;
+  width: 100%;
+  height: 300px;
+}
+
+.header-content {
+  position: relative;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 64px 16px 72px; /* room above the title for the Back to start button */
 }
 
 strong {
-  font-weight: 500;
+  font-weight: 600;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 
 h1 {
-  margin: 0;
-  font-size: 2rem;
-  letter-spacing: 0.02em;
+  margin: 36px 0 0;
+  font-size: clamp(2.9rem, 8vw, 4.6rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
 }
 
 h2 {
-  margin: 0 0 12px;
-  font-size: 1.2rem;
+  margin: 0 0 16px;
+  font-size: 1.6rem;
 }
 
 h3 {
   margin: 0 0 4px;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 
 .tagline {
-  margin: 4px 0 0;
-  color: var(--text-muted);
+  max-width: 27em;
+  margin: 14px 0 0;
+  font-size: 1.15rem;
+  line-height: 1.5;
 }
 
 .muted {
@@ -147,10 +164,9 @@ h3 {
 
 .card {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 20px;
-  margin: 16px 0;
+  border-radius: 16px;
+  padding: 28px;
+  margin: 24px 0;
 }
 
 .field {
@@ -164,9 +180,10 @@ h3 {
 }
 
 .field > span,
+.field > label,
 legend {
   font-size: 0.9rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0;
 }
 
@@ -176,14 +193,12 @@ legend {
   gap: 12px;
 }
 
-input[type="date"],
-input[type="time"],
 input[type="number"],
 input[type="text"],
 select {
   font: inherit;
   color: var(--text);
-  background: var(--bg);
+  background: var(--field);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
@@ -191,22 +206,46 @@ select {
   width: 100%;
 }
 
-/* iOS Safari gives date and time inputs a fixed minimum width that spills past the card on phones,
-   and centers their text; these keep them inside the field and aligned like the other inputs. */
-input[type="date"],
-input[type="time"] {
-  -webkit-appearance: none;
-  appearance: none;
-  min-width: 0;
-  display: block;
-}
-
-input::-webkit-date-and-time-value {
-  text-align: left;
-}
-
 input:disabled {
   opacity: 0.5;
+}
+
+/* The birth date can be typed, or picked from the browser's own calendar behind the button at its end: the date input
+   lies invisible over the icon, so a tap on it opens the calendar on every device. */
+.date-entry {
+  position: relative;
+}
+
+.date-entry input[type="text"] {
+  padding-right: 52px;
+}
+
+.date-pick {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  border-radius: 0 8px 8px 0;
+}
+
+.date-pick:hover,
+.date-pick:focus-within {
+  color: var(--accent);
+}
+
+.date-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: 0;
+  padding: 0;
 }
 
 .checkbox,
@@ -246,7 +285,7 @@ button {
   border-radius: 8px;
   padding: 10px 20px;
   min-height: 44px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .primary:hover {
@@ -256,7 +295,7 @@ button {
 .link-button {
   background: none;
   border: 0;
-  color: var(--primary);
+  color: var(--link);
   padding: 4px 0;
   text-decoration: underline;
 }
@@ -280,16 +319,10 @@ button {
   color: var(--text-muted);
 }
 
-/* ---------- Sections: each has its own color and character so they read apart ---------- */
-
-.section-how { --section: var(--accent); }
-.section-birth { --section: var(--primary); }
-.section-chart { --section: var(--earth); }
-.section-curve { --section: var(--water); }
-.section-events { --section: var(--wood); }
+/* ---------- Sections: one color, each with its own character ---------- */
 
 .section {
-  border-top: 4px solid var(--section);
+  --section: var(--pine);
 }
 
 .section h2 {
@@ -304,16 +337,662 @@ button {
   width: 34px;
   height: 34px;
   flex: none;
-  border-radius: 50%;
+  border-radius: 4px;
   background: var(--section);
   color: var(--card);
-  font-family: "Noto Sans SC", var(--font);
-  font-size: 1.05rem;
-  font-weight: 500;
+  font-family: var(--zh);
+  font-size: 1.15rem;
+  font-weight: 600;
 }
 
 .section-lead {
   margin: -4px 0 12px;
+}
+
+/* ---------- The scene: the character standing on the mountains of the curve ---------- */
+
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Runs the full width of the page, out of main's column. */
+  width: 100vw;
+  margin: 32px calc(50% - 50vw);
+  background: var(--sky);
+}
+
+/* Distant peaks fading into mist at their feet. */
+.scene-hills {
+  position: absolute;
+  left: 0;
+  top: -150px;
+  z-index: 0;
+  width: 100%;
+  height: 460px;
+}
+
+.hill-far {
+  stop-color: var(--hill-far);
+}
+
+.hill-mid {
+  stop-color: var(--hill-mid);
+}
+
+.hill-near {
+  stop-color: var(--hill-near);
+}
+
+.hill-mist {
+  stop-opacity: 0;
+}
+
+.scene-text {
+  position: relative;
+  z-index: 3;
+  width: min(1160px, 100%);
+  min-height: 580px;
+  margin: 0 auto;
+  padding: 60px 16px 0;
+}
+
+.scene-text h2 {
+  font-size: 1.05rem;
+  letter-spacing: 0;
+}
+
+#character-card {
+  width: 46%;
+}
+
+.scene[data-stand="left"] .scene-text > * {
+  margin-left: 54%;
+}
+
+/* Placed by placeCharacter() in app.js. */
+.scene-stand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: min(560px, 46vw);
+  aspect-ratio: 912 / 1136;
+  pointer-events: none;
+}
+
+.scene-stand img,
+.scene-stand svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene-stand img {
+  filter: var(--picture-filter);
+}
+
+/* The scene's light falling on the painting, kept inside its outline by a mask made of the painting itself. */
+.scene-stand:not(.moon)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--light);
+  mix-blend-mode: soft-light;
+  -webkit-mask: var(--art) 0 0 / 100% 100%;
+  mask: var(--art) 0 0 / 100% 100%;
+}
+
+.scene-stand.moon {
+  aspect-ratio: 1;
+  width: 400px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.scene-stand.moon svg {
+  object-fit: cover;
+}
+
+/* The light on the horizon: sunrise in light mode, sunset in dark. */
+.scene-glow {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  top: -380px;
+  height: 660px;
+  background: var(--glow);
+}
+
+/* A faint sun behind the character. It is only background: off-center, and never a whole disc. */
+.scene-sun {
+  --size: 430px;
+  --offset: 62px;
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--sun-x, 28%) + var(--offset));
+  top: -455px;
+  width: var(--size);
+  aspect-ratio: 1;
+  margin-left: calc(var(--size) / -2);
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+.scene[data-stand="right"] .scene-sun {
+  --offset: -62px;
+}
+
+/* Mist from the peaks, drifting in front of the character's foot and behind the curve's mountains. */
+.scene-mist {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: -60px;
+  height: 400px;
+  background: linear-gradient(to bottom, transparent, var(--mist) 62%, transparent);
+  pointer-events: none;
+}
+
+/* The night scenes, 丁's lamp and 辛's jewel: dark in both themes, on the painting's own ground, set by renderCharacter()
+   in app.js. The picture fades into it on every side. */
+.scene[data-night] {
+  --glow: none;
+  --fade-x: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 12%, #000 86%, transparent);
+  color: var(--text);
+}
+
+/* No hills in the dark. */
+.scene[data-night] .scene-hills,
+.scene[data-night] .scene-mist {
+  display: none;
+}
+
+.scene[data-night] .scene-stand {
+  -webkit-mask: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+}
+
+.scene[data-night] .scene-stand img {
+  filter: none;
+}
+
+.scene[data-night] .scene-stand::after {
+  content: none;
+}
+
+.scene[data-night] #character-card {
+  position: relative;
+  width: 38%;
+}
+
+.scene[data-night] .hint {
+  max-width: 26em;
+}
+
+/* The lamp on a desk in a dark room, the whole room. Placed by placeLamp() in app.js. */
+.scene[data-layout="lamp"] {
+  --fade-x: linear-gradient(to right, transparent 4%, #000 34%, #000 86%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 20%, #000 88%, transparent);
+}
+
+.scene[data-layout="lamp"] .scene-stand {
+  width: clamp(1060px, 83vw, 1300px);
+  aspect-ratio: 2016 / 1152;
+}
+
+/* The jewel before a round window in the dark, the window only partly in view. Placed by placeJewel() in app.js. The
+   whole scene is one painting: the silk's weave over everything, darker corners, a warm light at the blossom, and mist
+   on the mountains. */
+.scene[data-layout="jewel"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 22%, #000 80%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+  width: min(104vw, 1500px);
+  aspect-ratio: 1872 / 1248;
+}
+
+/* The mountain on the curve's middle line, its foot fading into the curve. Placed by placeMountain() in app.js. */
+.scene[data-layout="mountain"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent 8%, #000 22%, #000 72%, transparent 84%);
+  width: min(62vw, 860px);
+  aspect-ratio: 1368 / 1704;
+}
+
+/* The rice field on the curve's middle line, like the mountain. Its painting is evenly lit, so the scene darkens its
+   edges more and warms the ears. */
+.scene[data-layout="field"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent 6%, #000 22%, #000 74%, transparent 86%);
+  width: min(58vw, 800px);
+  aspect-ratio: 1368 / 1704;
+}
+
+.scene[data-layout="field"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 760px 560px at var(--light-x, 62%) var(--light-y, 40%), rgba(230, 170, 70, 0.16), transparent 70%),
+    radial-gradient(ellipse 110% 95% at 62% 45%, transparent 38%, rgba(10, 8, 2, 0.68));
+}
+
+/* The sword slanting up above the curve, turned to 45 degrees in its painting. Its light is cold, along the blade. */
+.scene[data-layout="sword"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 4%, #000 96%, transparent);
+  width: min(54vw, 760px);
+  aspect-ratio: 1950 / 1500;
+}
+
+.scene[data-layout="sword"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 420px 360px at var(--light-x, 62%) var(--light-y, 40%), rgba(200, 225, 235, 0.08), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 62% 45%, transparent 42%, rgba(4, 6, 8, 0.6));
+}
+
+/* The sea spread under the whole scene, wider than the page, its crests rising behind the curve. */
+.scene[data-layout="sea"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 22%, #000 96%, transparent);
+  width: min(128vw, 2100px);
+  aspect-ratio: 1896 / 906;
+}
+
+.scene[data-layout="sea"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 700px 420px at var(--light-x, 30%) var(--light-y, 60%), rgba(190, 205, 240, 0.1), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 50% 45%, transparent 45%, rgba(6, 6, 14, 0.55));
+}
+
+/* The rain: a bamboo branch dripping over still water, its ripples on a low stretch of the curve. Its picture was cut
+   closer around the leaves, the drops and the ripples, so they can be shown large. A tile of the same fine rain falls
+   over the whole scene above the curve (to --curve-y, set by app.js), so it doesn't rain only inside the picture. */
+.scene-rain {
+  display: none;
+}
+
+.scene[data-layout="rain"] .scene-rain {
+  --fade: linear-gradient(to bottom, #000 calc(var(--curve-y, 70%) - 160px), transparent var(--curve-y, 70%));
+  display: block;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: url("src/characters/rain.webp") 0 0 / 720px auto repeat;
+  pointer-events: none;
+  -webkit-mask: var(--fade);
+  mask: var(--fade);
+}
+.scene[data-layout="rain"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 14%, #000 88%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 6%, #000 94%, transparent);
+  width: min(42vw, 600px);
+  aspect-ratio: 985 / 1346;
+}
+
+.scene[data-layout="rain"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 380px 420px at var(--light-x, 62%) var(--light-y, 40%), rgba(200, 230, 225, 0.07), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 60% 45%, transparent 45%, rgba(4, 8, 8, 0.55));
+}
+
+/* The pine at dawn, rooted in the curve at the right, its branches reaching left over the text. */
+.scene[data-layout="pine"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 8%, #000 90%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 5%, #000 90%, transparent);
+  width: min(48vw, 680px);
+  aspect-ratio: 1368 / 1704;
+}
+
+.scene[data-layout="pine"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 600px 360px at var(--light-x, 62%) var(--light-y, 20%), rgba(230, 190, 110, 0.1), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 60% 45%, transparent 45%, rgba(6, 8, 12, 0.5));
+}
+
+/* The vine at night, climbing up from the curve at the right, its blossoms reaching toward the text. */
+.scene[data-layout="vine"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 8%, #000 90%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 5%, #000 90%, transparent);
+  width: min(48vw, 680px);
+  aspect-ratio: 1368 / 1704;
+}
+
+.scene[data-layout="vine"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 520px 360px at var(--light-x, 62%) var(--light-y, 20%), rgba(225, 225, 205, 0.08), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 60% 45%, transparent 45%, rgba(10, 5, 6, 0.5));
+}
+
+/* 丙's crow, wings spread before its red sun, over clouds just above the curve. */
+.scene[data-layout="sun"] .scene-stand {
+  --fade-x: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  --fade-y: linear-gradient(to bottom, transparent, #000 5%, #000 90%, transparent);
+  width: min(56vw, 800px);
+  aspect-ratio: 1368 / 1704;
+}
+
+.scene[data-layout="sun"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 640px 480px at var(--light-x, 62%) var(--light-y, 30%), rgba(230, 110, 60, 0.12), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 60% 45%, transparent 45%, rgba(12, 5, 2, 0.5));
+}
+
+/* The jewel's, the mountain's, the field's, the sword's, the sea's, the rain's, the pine's, the vine's and the sun's
+   scenes are each one painting: the silk's weave over everything, darker corners, and a light where the painting's
+   own light is (set as --light-x and --light-y by app.js). */
+.scene[data-layout="jewel"]::before,
+.scene[data-layout="jewel"]::after,
+.scene[data-layout="mountain"]::before,
+.scene[data-layout="mountain"]::after,
+.scene[data-layout="field"]::before,
+.scene[data-layout="field"]::after,
+.scene[data-layout="sword"]::before,
+.scene[data-layout="sword"]::after,
+.scene[data-layout="sea"]::before,
+.scene[data-layout="sea"]::after,
+.scene[data-layout="rain"]::before,
+.scene[data-layout="rain"]::after,
+.scene[data-layout="pine"]::before,
+.scene[data-layout="pine"]::after,
+.scene[data-layout="vine"]::before,
+.scene[data-layout="vine"]::after,
+.scene[data-layout="sun"]::before,
+.scene[data-layout="sun"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene[data-layout="jewel"]::before,
+.scene[data-layout="mountain"]::before,
+.scene[data-layout="field"]::before,
+.scene[data-layout="sword"]::before,
+.scene[data-layout="sea"]::before,
+.scene[data-layout="rain"]::before,
+.scene[data-layout="pine"]::before,
+.scene[data-layout="vine"]::before,
+.scene[data-layout="sun"]::before {
+  z-index: 4;
+  background: url("src/characters/silk.webp") 0 0 / 640px auto repeat;
+  mix-blend-mode: soft-light;
+  opacity: 0.55;
+}
+
+.scene[data-layout="jewel"]::after {
+  --glow-size: 900px 700px;
+  z-index: 5;
+  background:
+    radial-gradient(ellipse var(--glow-size) at var(--light-x, 62%) var(--light-y, 40%), rgba(150, 104, 52, 0.16), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 60% 42%, transparent 45%, rgba(8, 14, 10, 0.55));
+}
+
+.scene[data-layout="mountain"]::after {
+  z-index: 5;
+  background:
+    radial-gradient(ellipse 700px 500px at var(--light-x, 62%) var(--light-y, 40%), rgba(170, 110, 50, 0.14), transparent 70%),
+    radial-gradient(ellipse 120% 100% at 60% 45%, transparent 45%, rgba(14, 8, 4, 0.55));
+}
+
+.scene[data-layout="jewel"] .scene-mist {
+  --mist: rgba(70, 92, 76, 0.4);
+  display: block;
+  top: -20px;
+  height: 320px;
+}
+
+/* No z-index of its own, so the hills in it stay behind the character and the chart in front. */
+.scene-ground {
+  position: relative;
+}
+
+/* The chart is clear above its mountains, and everything below it is ground. */
+.scene-ground-content {
+  position: relative;
+  z-index: 2;
+  margin-top: -2px;
+  padding: 20px max(16px, calc(50% - 564px)) 44px;
+  background: var(--ground);
+  color: var(--on-ground);
+}
+
+.scene-ground .legend-chips {
+  color: var(--on-ground);
+}
+
+.scene-ground .legend-chips li {
+  border: 0;
+  background: var(--ground-deep);
+}
+
+.scene-ground .legend-chips .forecast-label {
+  color: #e0c27d;
+}
+
+.scene-ground .good-swatch {
+  background: var(--peak);
+}
+
+.scene-ground .hard-swatch {
+  background: #cf9275;
+}
+
+.scene-ground .change-note {
+  color: var(--on-ground);
+}
+
+.scene-ground .year-detail {
+  scroll-margin-top: 72px; /* clear of the Back to start button */
+  margin-top: 16px;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--text);
+}
+
+/* A picture in a window with crabapple corners: the corners are cut by four masks, one per quarter. */
+.character-picture,
+.character-picture::before,
+.character-picture::after {
+  --corner: 10px;
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 0 0,
+    radial-gradient(circle at 100% 0, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 100% 0,
+    radial-gradient(circle at 0 100%, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 0 100%,
+    radial-gradient(circle at 100% 100%, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 100% 100%;
+  -webkit-mask-size: 51% 51%;
+  -webkit-mask-repeat: no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 0 0,
+    radial-gradient(circle at 100% 0, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 100% 0,
+    radial-gradient(circle at 0 100%, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 0 100%,
+    radial-gradient(circle at 100% 100%, transparent var(--corner), #000 calc(var(--corner) + 0.5px)) 100% 100%;
+  mask-size: 51% 51%;
+  mask-repeat: no-repeat;
+}
+
+.character-picture {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--picture);
+}
+
+.character-picture img,
+.character-picture svg {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#character-card p {
+  margin: 0;
+}
+
+#character-card .character-name {
+  margin: 10px 0 0;
+  font-size: clamp(2.2rem, 5vw, 3.1rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+#character-card .character-tagline {
+  margin: 8px 0 18px;
+  font-size: 1.3rem;
+  line-height: 1.3;
+}
+
+.character-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.character-traits li {
+  padding: 5px 14px;
+  border-radius: 8px;
+  background: var(--card);
+  font-weight: 600;
+}
+
+.character-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0 0 12px;
+}
+
+.character-facts dt {
+  color: var(--pine);
+  font-weight: 600;
+}
+
+.character-facts dd {
+  margin: 0;
+}
+
+#character-card .hint {
+  color: var(--text);
+}
+
+.section-gallery {
+  padding-block: 18px;
+}
+
+.section-gallery .explainer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.character-gallery {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.character-gallery li {
+  line-height: 1.35;
+}
+
+/* Each card is a button that shows its character in the scene above. */
+.gallery-pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.gallery-pick .character-picture {
+  display: block;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-pick:hover .character-picture,
+.gallery-pick:focus-visible .character-picture {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.gallery-pick[aria-pressed="true"] .character-picture {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.gallery-pick .hint {
+  display: block;
+}
+
+.preview-note {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+
+.character-gallery .character-picture {
+  margin-bottom: 6px;
+  overflow: hidden;
+}
+
+/* Set per painting in characters.js. */
+.card-art {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(170deg, var(--card-sky), var(--card-haze));
+}
+
+.character-picture .card-art img {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: var(--width);
+  max-width: none;
+  height: auto;
+  filter: var(--picture-filter);
+}
+
+#character-card .character-zh {
+  font: 900 clamp(4rem, 9vw, 5.8rem) / 1 var(--zh);
+  letter-spacing: 0.04em;
+  color: var(--zh-color);
+}
+
+/* Small enough that every name and its stem fit on one line in five columns. */
+.character-gallery strong {
+  font-size: 0.88rem;
+}
+
+.gallery-zh {
+  font-family: var(--zh);
+  white-space: nowrap;
+  font-size: 0.8rem;
+  color: var(--section);
+}
+
+.character-gallery .yours strong {
+  text-decoration: underline 3px;
+  text-underline-offset: 4px;
 }
 
 /* ---------- How it works: three picture cards ---------- */
@@ -329,9 +1008,8 @@ button {
 
 .how-card {
   padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--band);
+  border-radius: 12px;
+  background: var(--bg);
 }
 
 .how-card h3 {
@@ -339,23 +1017,25 @@ button {
   align-items: center;
   gap: 8px;
   margin: 10px 0 4px;
-  font-size: 1rem;
+  font-size: 1.2rem;
 }
 
 .how-card p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   color: var(--text-muted);
 }
 
 .how-number {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 22px;
   height: 22px;
   border-radius: 50%;
   border: 1.5px solid var(--section);
   color: var(--section);
+  font-family: var(--font);
   font-size: 0.8rem;
 }
 
@@ -388,9 +1068,9 @@ button {
 }
 
 .mini-pillars b {
-  font-family: "Noto Sans SC", var(--font);
+  font-family: var(--zh);
   font-size: 1.35rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .mini-ring path {
@@ -401,8 +1081,8 @@ button {
 }
 
 .mini-ring text {
-  fill: #fff;
-  font-family: "Noto Sans SC", var(--font);
+  fill: var(--card);
+  font-family: var(--zh);
   font-size: 11px;
   text-anchor: middle;
 }
@@ -435,8 +1115,8 @@ button {
 }
 
 .glossary dt {
-  font-family: "Noto Sans SC", var(--font);
-  font-weight: 500;
+  font-family: var(--zh);
+  font-weight: 600;
   color: var(--section);
   white-space: nowrap;
 }
@@ -454,8 +1134,8 @@ button {
 
 .explainer summary {
   cursor: pointer;
-  font-weight: 500;
-  color: var(--primary);
+  font-weight: 600;
+  color: var(--link);
   min-height: 32px;
 }
 
@@ -489,18 +1169,18 @@ button {
 
 .node-name {
   font-size: 15px;
-  font-weight: 500;
-  fill: #ffffff;
+  font-weight: 600;
+  fill: var(--card);
 }
 
 .node-zh {
   font-size: 14px;
-  fill: #ffffff;
+  fill: var(--card);
 }
 
 .node-role {
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 600;
   fill: var(--text);
 }
 
@@ -550,12 +1230,12 @@ button {
 }
 
 .feeds-key {
-  font-weight: 500;
+  font-weight: 600;
   border-bottom: 2px solid var(--text-muted);
 }
 
 .controls-key {
-  font-weight: 500;
+  font-weight: 600;
   border-bottom: 2px dashed var(--text-muted);
 }
 
@@ -576,7 +1256,7 @@ button {
   width: max-content;
   max-width: min(240px, 70vw);
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--text);
   color: var(--card);
   font-size: 0.85rem;
@@ -593,7 +1273,7 @@ button {
 }
 
 .explain-title {
-  font-weight: 500;
+  font-weight: 600;
   margin: 0 0 4px;
 }
 
@@ -606,13 +1286,85 @@ button {
 .year-explain li {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 12px;
+  gap: 4px 12px;
   padding: 6px 0;
   border-bottom: 1px solid var(--border);
+  animation: explain-step-in 0.45s ease-out backwards;
+  animation-delay: calc(var(--step, 0) * 0.32s + 0.1s);
+}
+
+/* Under each cause, its push on a 0–100 scale with the middle marked, starting where the cause before left off. */
+.explain-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(to right, transparent calc(50% - 1px), var(--text-muted) calc(50% - 1px), var(--text-muted)
+      calc(50% + 1px), transparent calc(50% + 1px)), color-mix(in srgb, var(--text) 8%, transparent);
+}
+
+.explain-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--from);
+  width: max(var(--size), 2px);
+  border-radius: 4px;
+  background: var(--text-muted);
+  transform-origin: left;
+  animation: explain-bar-grow 0.5s ease-out backwards;
+  animation-delay: calc(var(--step, 0) * 0.32s + 0.3s);
+}
+
+.explain-bar.up {
+  background: var(--good);
+}
+
+.explain-bar.down {
+  background: var(--hard);
+  transform-origin: right;
+}
+
+.explain-dot {
+  position: absolute;
+  top: 50%;
+  left: var(--at);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--text);
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transform: translate(-50%, -50%);
+}
+
+.explain-total .explain-text,
+.explain-total .explain-points {
+  font-weight: 700;
+}
+
+@keyframes explain-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes explain-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-explain li,
+  .explain-bar {
+    animation: none;
+  }
 }
 
 .explain-points {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
 }
@@ -661,7 +1413,7 @@ button {
 
 .glyph {
   font-size: 1.6rem;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.3;
 }
 
@@ -727,7 +1479,7 @@ button {
   border-radius: 999px;
   padding: 0 10px;
   margin-right: 4px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .bar-row {
@@ -741,7 +1493,7 @@ button {
 .bar {
   height: 10px;
   background: var(--grid);
-  border-radius: 5px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -780,7 +1532,7 @@ button {
 .chip-swatch {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: 8px;
 }
 
 .good-swatch { background: var(--good); }
@@ -798,8 +1550,23 @@ button {
 }
 
 .life-chart {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  height: 420px;
+  margin-top: -60px;
+  background: linear-gradient(to top, var(--ground) 86px, transparent 86px);
+  height: 470px;
+  /* The last years fade into the page (set by fadeCurveEnd() in app.js); the zoom slider along the bottom stays. */
+  --fade-mask: linear-gradient(to right, #000 var(--fade-from, 200%), transparent var(--fade-to, 300%)),
+    linear-gradient(#000, #000);
+  -webkit-mask: var(--fade-mask);
+  mask: var(--fade-mask);
+  -webkit-mask-size: 100% 100%, 100% 32px;
+  mask-size: 100% 100%, 100% 32px;
+  -webkit-mask-position: 0 0, 0 100%;
+  mask-position: 0 0, 0 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .year-detail {
@@ -820,7 +1587,50 @@ button {
 
 .forecast-label {
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
+}
+
+.place-search {
+  position: relative;
+  margin-top: 4px;
+}
+
+.place-search .field {
+  margin-bottom: 8px;
+}
+
+/* The matching places, under the search field. */
+.place-results {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: -4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.place-results li {
+  padding: 10px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.place-results li[aria-selected="true"],
+.place-results li[data-index]:hover {
+  background: var(--field);
+}
+
+.place-results .place-none {
+  color: var(--text-muted);
+  cursor: default;
 }
 
 .place-row {
@@ -881,6 +1691,21 @@ button {
   padding: 0;
 }
 
+/* The event just added, first in the list, glows for a moment so it is easy to spot. */
+.event.just-added {
+  animation: just-added 2s ease-out;
+}
+
+@keyframes just-added {
+  from {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  to {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+
 .event {
   display: grid;
   grid-template-columns: 3.5em 1fr auto auto;
@@ -888,7 +1713,7 @@ button {
   align-items: center;
   padding: 8px 12px;
   border-left: 4px solid;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--bg);
   margin-bottom: 8px;
 }
@@ -897,7 +1722,7 @@ button {
 .event.bad { border-color: var(--hard); }
 
 .event-year {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .event-title {
@@ -924,6 +1749,41 @@ button {
   outline: 2px solid var(--accent);
 }
 
+/* Back to the start, at the top of the window wherever the page is scrolled, while there are results to leave. It takes
+   no room of its own and covers nothing but itself. */
+.results-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  height: 0;
+  padding: 0 max(16px, calc(50% - 564px));
+  pointer-events: none;
+}
+
+.results-bar[hidden] {
+  display: none;
+}
+
+.back-to-start {
+  margin-top: 14px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1.5px solid var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 22%, var(--bg));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
 .secondary {
   background: none;
   border: 1px solid var(--border);
@@ -938,7 +1798,7 @@ button {
 .delete {
   background: none;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
   color: var(--text-muted);
   padding: 6px 10px;
   min-height: 36px;
@@ -962,13 +1822,39 @@ button {
 }
 
 @media (max-width: 640px) {
+  /* On the right, clear of the scene's heading. */
+  .results-bar {
+    justify-content: flex-end;
+  }
+
+  .back-to-start {
+    margin-top: 10px;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+  }
+
+  .header-content {
+    padding-bottom: 28px;
+  }
+
+  .page-header::before {
+    right: -90px;
+    top: -40px;
+    width: 300px;
+  }
+
+  .card {
+    padding: 22px 18px;
+  }
+
   .how-cards {
     grid-template-columns: 1fr;
   }
 
   .how-card {
     display: grid;
-    grid-template-columns: 96px 1fr;
+    grid-template-columns: 116px 1fr;
     column-gap: 12px;
   }
 
@@ -1034,19 +1920,418 @@ button {
     display: none;
   }
 
-  /* Wider than tall, so the curve reads as a line rather than a square. */
+  .character-gallery {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Too narrow for the character beside the text, so it stands below it. Matches STACKED_SCENE_WIDTH in app.js. */
+@media (max-width: 819px) {
+  .scene-text {
+    min-height: 0;
+    padding: 28px 18px calc(min(94vw, 460px) * 1.246 - 20px);
+  }
+
+  #character-card {
+    width: 100%;
+  }
+
+  .scene[data-stand="left"] .scene-text > * {
+    margin-left: 0;
+  }
+
+  .scene-stand {
+    width: min(94vw, 460px);
+  }
+
+  .scene-sun {
+    --size: min(72vw, 370px);
+    --offset: min(12vw, 56px);
+    top: calc(190px - min(94vw, 460px) * 1.246);
+  }
+
+  .scene[data-stand="right"] .scene-sun {
+    --offset: max(-12vw, -56px);
+  }
+
   .life-chart {
-    height: 300px;
+    height: 380px;
+    margin-top: -150px;
+  }
+}
+
+/* Too narrow for the night scenes beside the text, so they come below it. The lamp's window fades out below the text.
+   Matches STACKED_NIGHT_WIDTH in app.js. */
+@media (max-width: 999px) {
+  .scene[data-night] .scene-text {
+    min-height: 0;
   }
 
-  /* On a phone the curve runs edge to edge across its card, for a few more pixels per year. */
-  .section-curve {
-    padding-left: 12px;
-    padding-right: 12px;
+  .scene[data-night] #character-card {
+    width: 100%;
   }
 
-  .section-curve .life-chart {
-    width: calc(100% + 24px);
-    margin: 0 -12px;
+  .scene[data-layout="lamp"] {
+    --fade-y: linear-gradient(to bottom, transparent 10%, rgba(0, 0, 0, 0.2) 20%, #000 34%, #000 88%, transparent);
+  }
+
+  .scene[data-layout="lamp"] .scene-text {
+    padding: 28px 18px min(96vw, 620px);
+  }
+
+  .scene[data-layout="jewel"] .scene-text {
+    padding: 28px 18px min(126vw, 600px);
+  }
+
+  .scene[data-layout="jewel"] .scene-stand {
+    width: min(235vw, 980px);
+  }
+
+  .scene[data-layout="jewel"]::after {
+    --glow-size: 500px 420px;
+    background:
+      radial-gradient(ellipse var(--glow-size) at var(--light-x, 50%) var(--light-y, 60%), rgba(150, 104, 52, 0.16), transparent 70%),
+      radial-gradient(ellipse 140% 100% at 50% 55%, transparent 50%, rgba(8, 14, 10, 0.5));
+  }
+
+  .scene[data-layout="pine"] .scene-text,
+  .scene[data-layout="vine"] .scene-text {
+    padding: 28px 18px min(120vw, 600px);
+  }
+
+  .scene[data-layout="pine"] .scene-stand,
+  .scene[data-layout="vine"] .scene-stand {
+    width: min(108vw, 520px);
+  }
+
+  .scene[data-layout="sun"] .scene-text {
+    padding: 28px 18px min(64vw, 330px);
+  }
+
+  .scene[data-layout="sun"] .scene-stand {
+    width: min(104vw, 520px);
+  }
+
+  .scene[data-layout="rain"] .scene-text {
+    padding: 28px 18px min(140vw, 650px);
+  }
+
+  .scene[data-layout="rain"] .scene-stand {
+    width: min(112vw, 520px);
+  }
+
+  .scene[data-layout="sea"] .scene-text {
+    padding: 28px 18px min(60vw, 340px);
+  }
+
+  .scene[data-layout="sea"] .scene-stand {
+    width: min(190vw, 1100px);
+  }
+
+  .scene[data-layout="sword"] .scene-text {
+    padding: 28px 18px min(80vw, 450px);
+  }
+
+  .scene[data-layout="sword"] .scene-stand {
+    width: min(98vw, 560px);
+  }
+
+  .scene[data-layout="field"] .scene-text {
+    padding: 28px 18px min(86vw, 520px);
+  }
+
+  .scene[data-layout="field"] .scene-stand {
+    width: min(112vw, 660px);
+  }
+
+  .scene[data-layout="field"]::after {
+    background:
+      radial-gradient(ellipse 420px 340px at var(--light-x, 50%) var(--light-y, 60%), rgba(230, 170, 70, 0.16), transparent 70%),
+      radial-gradient(ellipse 140% 100% at 50% 58%, transparent 45%, rgba(10, 8, 2, 0.6));
+  }
+
+  .scene[data-layout="mountain"] .scene-text {
+    padding: 28px 18px min(78vw, 480px);
+  }
+
+  .scene[data-layout="mountain"] .scene-stand {
+    width: min(118vw, 700px);
+  }
+
+  .scene[data-layout="mountain"]::after {
+    background:
+      radial-gradient(ellipse 420px 340px at var(--light-x, 50%) var(--light-y, 60%), rgba(170, 110, 50, 0.14), transparent 70%),
+      radial-gradient(ellipse 140% 100% at 50% 55%, transparent 50%, rgba(14, 8, 4, 0.5));
+  }
+
+  .scene[data-layout="lamp"] .scene-stand {
+    width: min(245vw, 1250px);
+  }
+}
+
+/* From ink to the character's colors. Registered as colors, the palette's values can ease from one character's to the
+   next (or back to ink), and the page's colors spread slowly once a birthday is shown. applyPalette() in app.js sets
+   them; start() turns the easing on only after the first paint, so the page doesn't fade in when it opens. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --card {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --field {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --picture {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --card-sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --card-haze {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --grid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --text-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --link {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --pine {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --sky {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --hill-far {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --hill-mid {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --hill-near {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --peak {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --slope {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --ground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+@property --ground-deep {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000;
+}
+
+:root.colors-ease {
+  transition: --bg 1.8s ease,
+    --card 1.8s ease,
+    --field 1.8s ease,
+    --picture 1.8s ease,
+    --card-sky 1.8s ease,
+    --card-haze 1.8s ease,
+    --border 1.8s ease,
+    --grid 1.8s ease,
+    --text-muted 1.8s ease,
+    --accent 1.8s ease,
+    --link 1.8s ease,
+    --pine 1.8s ease,
+    --sky 1.8s ease,
+    --hill-far 1.8s ease,
+    --hill-mid 1.8s ease,
+    --hill-near 1.8s ease,
+    --peak 1.8s ease,
+    --slope 1.8s ease,
+    --ground 1.8s ease,
+    --ground-deep 1.8s ease;
+}
+
+/* The character's arrival, after a birthday is entered (about 3 seconds, ARRIVAL_MS in app.js). The page takes the
+   character's colors at once, under a veil that takes the color out of everything beneath it. A hole in the veil grows
+   from the painting's light (`bloom` in characters.js), so the colors spread out from the subject over the whole page
+   like ink in paper; a smaller one colors the character's name at the same time. spreadInk() in app.js places them. */
+:root.colors-ease.arriving {
+  transition: none;
+}
+
+@property --hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --name-hole {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.ink-veil {
+  --subject: radial-gradient(circle at var(--hole-x, 60%) var(--hole-y, 40%), transparent var(--hole), #000 calc(var(--hole) + 220px));
+  --name: radial-gradient(circle at var(--name-x, 20%) var(--name-y, 20%), transparent var(--name-hole), #000 calc(var(--name-hole) + 90px));
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: #808080;
+  mix-blend-mode: saturation;
+  pointer-events: none;
+  -webkit-mask: var(--subject), var(--name);
+  -webkit-mask-composite: source-in;
+  mask: var(--subject), var(--name);
+  mask-composite: intersect;
+}
+
+.ink-veil.spreading {
+  display: block;
+  animation:
+    hole 2.6s cubic-bezier(0.45, 0, 0.35, 1) 0.35s both,
+    name-hole 1.1s ease 0.45s both;
+}
+
+.scene.revealing .scene-stand {
+  animation: fade-in 0.5s ease both;
+}
+
+.scene.revealing .scene-text > * {
+  animation: rise 1.2s ease both;
+}
+
+.scene.revealing .scene-text > :nth-child(2) {
+  animation-delay: 0.25s;
+}
+
+.scene.revealing #chart {
+  animation: fade-in 1.4s ease 0.5s both;
+}
+
+@keyframes hole {
+  from {
+    --hole: -220px;
+  }
+
+  to {
+    --hole: 160vmax;
+  }
+}
+
+@keyframes name-hole {
+  from {
+    --name-hole: -90px;
+  }
+
+  to {
+    --name-hole: 170px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root.colors-ease {
+    transition: none;
+  }
+
+  .ink-veil.spreading {
+    display: none;
+  }
+
+  .event.just-added {
+    animation: none;
+  }
+
+  .scene.revealing .scene-stand,
+  .scene.revealing .scene-text > *,
+  .scene.revealing #chart {
+    animation: none;
   }
 }
