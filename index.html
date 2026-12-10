@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Life Curve</title>
+    <title data-i18n="page.title">Life Curve</title>
     <meta
       name="description"
       content="Enter your birth date and time to see the ups and downs of your life from your Chinese Bazi chart, then add your own life events to change the forecast."
@@ -48,8 +48,10 @@
         </g>
       </svg>
       <div class="header-content">
-        <h1>Life Curve</h1>
-        <p class="tagline">
+        <button type="button" class="language-switch" id="language-switch" lang="zh-CN" aria-label="切换到中文"
+          data-i18n="language.switch" data-i18n-attr="aria-label:language.switchLabel; lang:language.switchLang">中文</button>
+        <h1 data-i18n="page.title">Life Curve</h1>
+        <p class="tagline" data-i18n="header.tagline">
           Which of ten characters are you, and when are your big years? Enter your birthday, add your own life events,
           and find out. A birthday game from Chinese culture, just for fun.
         </p>
@@ -58,19 +60,19 @@
 
     <main>
       <section class="card section section-how" aria-labelledby="how-heading">
-        <h2 id="how-heading"><span class="section-badge" aria-hidden="true">解</span>How it works</h2>
+        <h2 id="how-heading"><span class="section-badge" aria-hidden="true">解</span><span data-i18n="how.heading">How it works</span></h2>
         <ol class="how-cards">
           <li class="how-card">
             <div class="how-picture" aria-hidden="true">
               <div class="mini-pillars">
-                <span><small>Year</small><b class="wood">乙</b><b class="metal">酉</b></span>
-                <span><small>Month</small><b class="earth">戊</b><b class="water">子</b></span>
-                <span><small>Day</small><b class="metal">辛</b><b class="fire">巳</b></span>
-                <span><small>Hour</small><b class="water">壬</b><b class="earth">辰</b></span>
+                <span><small data-i18n="how.year">Year</small><b class="wood">乙</b><b class="metal">酉</b></span>
+                <span><small data-i18n="how.month">Month</small><b class="earth">戊</b><b class="water">子</b></span>
+                <span><small data-i18n="how.day">Day</small><b class="metal">辛</b><b class="fire">巳</b></span>
+                <span><small data-i18n="how.hour">Hour</small><b class="water">壬</b><b class="earth">辰</b></span>
               </div>
             </div>
-            <h3><span class="how-number">1</span>Birth → 8 characters</h3>
-            <p>Your birth year, month, day, and hour each become two Chinese characters: your Bazi 八字.</p>
+            <h3><span class="how-number">1</span><span data-i18n="how.step1">Birth → 8 characters</span></h3>
+            <p data-i18n="how.step1Text">Your birth year, month, day, and hour each become two Chinese characters: your Bazi 八字.</p>
           </li>
           <li class="how-card">
             <div class="how-picture" aria-hidden="true">
@@ -85,8 +87,8 @@
                 <circle cx="26" cy="38" r="11" class="fill-wood" /><text x="26" y="42">木</text>
               </svg>
             </div>
-            <h3><span class="how-number">2</span>Five elements</h3>
-            <p>Each character is Wood, Fire, Earth, Metal, or Water. Like rock-paper-scissors, some help you and some strain you.</p>
+            <h3><span class="how-number">2</span><span data-i18n="how.step2">Five elements</span></h3>
+            <p data-i18n="how.step2Text">Each character is Wood, Fire, Earth, Metal, or Water. Like rock-paper-scissors, some help you and some strain you.</p>
           </li>
           <li class="how-card">
             <div class="how-picture" aria-hidden="true">
@@ -97,52 +99,52 @@
                 <circle cx="102" cy="20" r="3.5" class="fill-good" />
               </svg>
             </div>
-            <h3><span class="how-number">3</span>Every year scores</h3>
-            <p>Each year brings its own elements. Helpful years rise, hard ones dip. Your own events bend it further.</p>
+            <h3><span class="how-number">3</span><span data-i18n="how.step3">Every year scores</span></h3>
+            <p data-i18n="how.step3Text">Each year brings its own elements. Helpful years rise, hard ones dip. Your own events bend it further.</p>
           </li>
         </ol>
         <details class="explainer">
-          <summary>What is Bazi? Learn more</summary>
+          <summary data-i18n="how.more">What is Bazi? Learn more</summary>
           <dl class="glossary">
             <dt>天干 地支</dt>
-            <dd><strong>Stems and branches.</strong> Every year, month, day, and hour has a top character (10 stems) and a bottom one (12 branches, the zodiac animals).</dd>
+            <dd data-i18n="how.stems"><strong>Stems and branches.</strong> Every year, month, day, and hour has a top character (10 stems) and a bottom one (12 branches, the zodiac animals).</dd>
             <dt>日主</dt>
-            <dd><strong>Day master.</strong> The top character of your day pillar. It stands for you.</dd>
+            <dd data-i18n="how.dayMaster"><strong>Day master.</strong> The top character of your day pillar. It stands for you.</dd>
             <dt>强 弱</dt>
-            <dd><strong>Strong or weak.</strong> A strong chart is helped by what drains it; a weak one by what supports it.</dd>
+            <dd data-i18n="how.strength"><strong>Strong or weak.</strong> A strong chart is helped by what drains it; a weak one by what supports it.</dd>
             <dt>大运 流年</dt>
-            <dd><strong>Luck cycles and years.</strong> A new cycle every 10 years sets the decade's tone; each year adds its own.</dd>
+            <dd data-i18n="how.luck"><strong>Luck cycles and years.</strong> A new cycle every 10 years sets the decade's tone; each year adds its own.</dd>
           </dl>
-          <p class="muted">Bazi is a cultural tradition, not science. This site is for fun and reflection.</p>
+          <p class="muted" data-i18n="how.disclaimer">Bazi is a cultural tradition, not science. This site is for fun and reflection.</p>
         </details>
       </section>
 
       <section class="card section section-birth" aria-labelledby="birth-heading">
-        <h2 id="birth-heading"><span class="section-badge" aria-hidden="true">生</span>When were you born?</h2>
+        <h2 id="birth-heading"><span class="section-badge" aria-hidden="true">生</span><span data-i18n="birth.heading">When were you born?</span></h2>
         <form id="birth-form" novalidate>
           <div class="field-row">
             <div class="field">
-              <label for="birth-date">Birth date</label>
+              <label for="birth-date" data-i18n="birth.date">Birth date</label>
               <div class="date-entry">
-                <input type="text" id="birth-date" inputmode="numeric" autocomplete="bday" placeholder="YYYY/MM/DD" maxlength="10" required />
-                <span class="date-pick" title="Choose from a calendar">
+                <input type="text" id="birth-date" inputmode="numeric" autocomplete="bday" placeholder="YYYY/MM/DD" maxlength="10" required data-i18n-attr="placeholder:birth.datePlaceholder" />
+                <span class="date-pick" title="Choose from a calendar" data-i18n-attr="title:birth.calendar">
                   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"
                     fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor"
                     stroke-width="1.8" stroke-linecap="round"/></svg>
-                  <input type="date" id="birth-date-pick" min="1901-01-01" aria-label="Choose your birth date from a calendar" />
+                  <input type="date" id="birth-date-pick" min="1901-01-01" aria-label="Choose your birth date from a calendar" data-i18n-attr="aria-label:birth.calendarLabel" />
                 </span>
               </div>
             </div>
             <label class="field">
-              <span>Birth time</span>
-              <input type="text" id="birth-time" inputmode="numeric" placeholder="HH:MM (24-hour)" maxlength="5" />
+              <span data-i18n="birth.time">Birth time</span>
+              <input type="text" id="birth-time" inputmode="numeric" placeholder="HH:MM (24-hour)" maxlength="5" data-i18n-attr="placeholder:birth.timePlaceholder" />
             </label>
           </div>
           <fieldset class="field">
-            <legend>Birth place <span class="muted">(nearest city, for true solar time)</span></legend>
+            <legend data-i18n="birth.place">Birth place <span class="muted">(nearest city, for true solar time)</span></legend>
             <div class="place-search">
               <label class="field">
-                <span>Search for a city, or choose below</span>
+                <span data-i18n="birth.search">Search for a city, or choose below</span>
                 <input
                   type="text"
                   id="place-search"
@@ -152,51 +154,52 @@
                   aria-controls="place-results"
                   autocomplete="off"
                   placeholder="e.g. Chengdu, 成都, Toronto"
+                  data-i18n-attr="placeholder:birth.searchPlaceholder"
                 />
               </label>
               <ul class="place-results" id="place-results" role="listbox" hidden></ul>
             </div>
             <div class="field-row place-row">
               <label class="field">
-                <span>Country or region</span>
+                <span data-i18n="birth.country">Country or region</span>
                 <select id="birth-country">
-                  <option value="">Not listed: use clock time</option>
+                  <option value="" data-i18n="birth.notListed">Not listed: use clock time</option>
                 </select>
               </label>
               <label class="field">
-                <span>State or province</span>
+                <span data-i18n="birth.region">State or province</span>
                 <select id="birth-region" disabled></select>
               </label>
               <label class="field">
-                <span>City</span>
+                <span data-i18n="birth.city">City</span>
                 <select id="birth-city" disabled></select>
               </label>
             </div>
           </fieldset>
           <label class="checkbox">
             <input type="checkbox" id="hour-unknown" />
-            I don't know my birth time (use date only)
+            <span data-i18n="birth.unknownHour">I don't know my birth time (use date only)</span>
           </label>
           <fieldset class="field">
-            <legend>Gender <span class="muted">(sets which way your 10-year luck cycles run)</span></legend>
+            <legend data-i18n="birth.gender">Gender <span class="muted">(sets which way your 10-year luck cycles run)</span></legend>
             <div class="radio-row">
-              <label><input type="radio" name="gender" value="male" /> Male</label>
-              <label><input type="radio" name="gender" value="female" /> Female</label>
+              <label><input type="radio" name="gender" value="male" /> <span data-i18n="birth.male">Male</span></label>
+              <label><input type="radio" name="gender" value="female" /> <span data-i18n="birth.female">Female</span></label>
             </div>
           </fieldset>
           <p class="error" id="birth-error" role="alert"></p>
-          <button type="submit" class="primary">Show my character and life curve</button>
+          <button type="submit" class="primary" data-i18n="birth.submit">Show my character and life curve</button>
         </form>
       </section>
 
       <div class="results-bar" id="results-bar" hidden>
-        <button type="button" class="back-to-start" id="back-to-start">← Back to start</button>
+        <button type="button" class="back-to-start" id="back-to-start" data-i18n="results.back">← Back to start</button>
       </div>
 
       <div id="results" hidden>
         <section class="scene" id="scene" aria-labelledby="character-heading">
           <div class="scene-text">
-            <h2 id="character-heading">Your character</h2>
+            <h2 id="character-heading" data-i18n="character.heading">Your character</h2>
             <div id="character-card"></div>
           </div>
           <div class="scene-stand" id="character-picture"></div>
@@ -212,18 +215,19 @@
                 id="chart"
                 class="life-chart"
                 tabindex="0"
+                data-i18n-attr="aria-label:curve.label"
                 aria-label="Your life curve. Use the left and right arrow keys to read one year at a time, and Enter to jump to it."
               ></div>
             <div class="scene-ground-content">
-              <h2>Your life curve</h2>
+              <h2 data-i18n="curve.heading">Your life curve</h2>
               <p class="section-lead" id="curve-lead"></p>
-              <ul class="legend-chips" aria-label="How to read the curve">
-                <li><span class="chip-swatch good-swatch"></span>Peak: a good stretch</li>
-                <li><span class="chip-swatch hard-swatch"></span>Valley: a harder stretch</li>
-                <li><span class="chip-swatch pin-swatch"></span>Your event</li>
-                <li><span class="chip-icon forecast-label">✦</span>Key year ahead</li>
-                <li><span class="chip-icon" aria-hidden="true">👆</span>Tap a year to read it</li>
-                <li class="zoom-hint"><span class="chip-icon" aria-hidden="true">🔍</span><span class="zoom-with-mouse">Pinch, or Ctrl + scroll, to zoom</span><span class="zoom-with-touch">Pinch to zoom</span></li>
+              <ul class="legend-chips" aria-label="How to read the curve" data-i18n-attr="aria-label:legend.label">
+                <li><span class="chip-swatch good-swatch"></span><span data-i18n="legend.peak">Peak: a good stretch</span></li>
+                <li><span class="chip-swatch hard-swatch"></span><span data-i18n="legend.valley">Valley: a harder stretch</span></li>
+                <li><span class="chip-swatch pin-swatch"></span><span data-i18n="legend.event">Your event</span></li>
+                <li><span class="chip-icon forecast-label">✦</span><span data-i18n="legend.forecast">Key year ahead</span></li>
+                <li><span class="chip-icon" aria-hidden="true">👆</span><span data-i18n="legend.tap">Tap a year to read it</span></li>
+                <li class="zoom-hint"><span class="chip-icon" aria-hidden="true">🔍</span><span class="zoom-with-mouse" data-i18n="legend.zoomMouse">Pinch, or Ctrl + scroll, to zoom</span><span class="zoom-with-touch" data-i18n="legend.zoomTouch">Pinch to zoom</span></li>
               </ul>
               <p class="change-note" id="change-note" aria-live="polite" hidden></p>
               <div id="year-detail" class="year-detail" aria-live="polite"></div>
@@ -233,105 +237,106 @@
 
         <section class="card section section-gallery">
           <details class="explainer">
-            <summary>Meet all ten characters</summary>
+            <summary data-i18n="gallery.open">Meet all ten characters</summary>
             <ul id="character-gallery" class="character-gallery"></ul>
           </details>
         </section>
 
         <section class="card section section-events" aria-labelledby="events-heading">
-          <h2 id="events-heading"><span class="section-badge" aria-hidden="true">事</span>My life events</h2>
-          <p class="muted section-lead">Add something that happened or that you plan. It bends your curve from that year on.</p>
+          <h2 id="events-heading"><span class="section-badge" aria-hidden="true">事</span><span data-i18n="events.heading">My life events</span></h2>
+          <p class="muted section-lead" data-i18n="events.lead">Add something that happened or that you plan. It bends your curve from that year on.</p>
           <form id="event-form" class="event-form" novalidate>
             <label class="field year-field">
-              <span>Year</span>
+              <span data-i18n="events.year">Year</span>
               <input type="number" id="event-year" inputmode="numeric" />
             </label>
             <label class="field title-field">
-              <span>What happened?</span>
-              <input type="text" id="event-title" maxlength="40" placeholder="e.g. Started college" list="event-presets" />
+              <span data-i18n="events.what">What happened?</span>
+              <input type="text" id="event-title" maxlength="40" placeholder="e.g. Started college" list="event-presets"
+                data-i18n-attr="placeholder:events.whatPlaceholder" />
               <datalist id="event-presets"></datalist>
             </label>
             <label class="field category-field">
-              <span>Type</span>
+              <span data-i18n="events.type">Type</span>
               <select id="event-category">
-                <option value="">Choose…</option>
+                <option value="" data-i18n="events.choose">Choose…</option>
               </select>
             </label>
             <label class="field impact-field">
-              <span>Effect</span>
+              <span data-i18n="events.effect">Effect</span>
               <select id="event-impact">
-                <option value="3">Great +3</option>
-                <option value="2" selected>Good +2</option>
-                <option value="1">A bit good +1</option>
-                <option value="-1">A bit bad −1</option>
-                <option value="-2">Bad −2</option>
-                <option value="-3">Very bad −3</option>
+                <option value="3" data-i18n="events.great">Great +3</option>
+                <option value="2" selected data-i18n="events.good">Good +2</option>
+                <option value="1" data-i18n="events.bitGood">A bit good +1</option>
+                <option value="-1" data-i18n="events.bitBad">A bit bad −1</option>
+                <option value="-2" data-i18n="events.bad">Bad −2</option>
+                <option value="-3" data-i18n="events.veryBad">Very bad −3</option>
               </select>
             </label>
             <label class="field lasting-field">
-              <span>How long</span>
+              <span data-i18n="events.howLong">How long</span>
               <select id="event-lasting">
-                <option value="false">One-time</option>
-                <option value="true">Lasting change</option>
+                <option value="false" data-i18n="events.once">One-time</option>
+                <option value="true" data-i18n="events.lasting">Lasting change</option>
               </select>
             </label>
             <div class="event-actions">
               <button type="submit" class="primary" id="event-submit">Add event</button>
-              <button type="button" class="secondary" id="event-cancel" hidden>Cancel</button>
+              <button type="button" class="secondary" id="event-cancel" hidden data-i18n="events.cancel">Cancel</button>
             </div>
           </form>
           <p class="error" id="event-error" role="alert"></p>
           <ul class="event-list" id="event-list"></ul>
-          <p class="muted empty" id="event-empty">
+          <p class="muted empty" id="event-empty" data-i18n="events.empty">
             No events yet. Try adding something that already happened and watch the curve move.
           </p>
           <p class="calibration" id="calibration-note" aria-live="polite"></p>
         </section>
 
         <section class="card section section-chart" aria-labelledby="chart-info-heading">
-          <h2 id="chart-info-heading"><span class="section-badge" aria-hidden="true">柱</span>Your Bazi chart</h2>
-          <p class="muted section-lead">Where your curve comes from: the moment you were born, written in Bazi.</p>
+          <h2 id="chart-info-heading"><span class="section-badge" aria-hidden="true">柱</span><span data-i18n="chart.heading">Your Bazi chart</span></h2>
+          <p class="muted section-lead" data-i18n="chart.lead">Where your curve comes from: the moment you were born, written in Bazi.</p>
           <div class="chart-info">
             <div>
               <div class="pillars" id="pillars"></div>
-              <p class="hint">Top: heavenly stem 天干 · Bottom: earthly branch 地支 · Color: its element</p>
+              <p class="hint" data-i18n="chart.hint">Top: heavenly stem 天干 · Bottom: earthly branch 地支 · Color: its element</p>
             </div>
             <div class="summary" id="summary"></div>
           </div>
           <details class="explainer">
-            <summary>See your five elements</summary>
+            <summary data-i18n="chart.elements">See your five elements</summary>
             <figure class="element-cycle-block">
               <div id="element-cycle" class="element-cycle"></div>
-              <figcaption class="hint">
+              <figcaption class="hint" data-i18n="chart.cycle">
                 Each element <span class="feeds-key">feeds</span> the next one around the ring (生) and
                 <span class="controls-key">holds back</span> the one across from it (克). Around each element is
                 what it means for you; your own is marked "You".
               </figcaption>
             </figure>
             <div class="element-bars-block">
-              <p class="hint">How much of each element is in your chart</p>
-              <div class="element-bars" id="element-bars" aria-label="Strength of the five elements"></div>
+              <p class="hint" data-i18n="chart.barsHint">How much of each element is in your chart</p>
+              <div class="element-bars" id="element-bars" aria-label="Strength of the five elements" data-i18n-attr="aria-label:chart.barsLabel"></div>
             </div>
           </details>
           <details class="explainer">
-            <summary>How does this chart become my curve?</summary>
-            <p>Every year starts at a score of 50. Then:</p>
+            <summary data-i18n="chart.how">How does this chart become my curve?</summary>
+            <p data-i18n="chart.howStart">Every year starts at a score of 50. Then:</p>
             <ul>
-              <li>
+              <li data-i18n="chart.howLuck">
                 <strong>Your 10-year luck cycle</strong> (大运) adds or takes away up to 20 points, depending on
                 whether its elements help you.
               </li>
-              <li><strong>That year's own pillar</strong> (流年) adds or takes away up to 14 points the same way.</li>
-              <li>
+              <li data-i18n="chart.howYear"><strong>That year's own pillar</strong> (流年) adds or takes away up to 14 points the same way.</li>
+              <li data-i18n="chart.howMeetings">
                 <strong>Special meetings</strong> between that year's branch and your chart move it a few points: a
                 clash 冲 (−6), a combination 合 (+4), a punishment 刑 (−5), or a three-way merge 三合 (up to ±7).
               </li>
-              <li>
+              <li data-i18n="chart.howEvents">
                 <strong>Your own events</strong> then push that year and later years, most of all in years of the same
                 theme (career, money, study…).
               </li>
             </ul>
-            <p>
+            <p data-i18n="chart.howEnd">
               Tap any year on the curve and look at <em>Why this score</em> to see these parts for that year. The
               rules follow traditional Bazi ideas, but the exact point values are this site's own choices.
             </p>
@@ -340,7 +345,7 @@
       </div>
     </main>
 
-    <footer class="page-footer muted">
+    <footer class="page-footer muted" data-i18n="footer">
       Just for fun: your future is yours to make. Your data stays in your own browser.
       Paintings made with AI (Recraft).
     </footer>
@@ -348,6 +353,7 @@
     <div class="ink-veil" id="ink-veil" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.7/lunar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+    <script src="src/i18n.js"></script>
     <script src="src/places.js"></script>
     <script src="src/place-names-zh.js"></script>
     <script src="src/bazi.js"></script>

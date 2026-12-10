@@ -13,6 +13,10 @@ const IMPACT_LABELS = {
   3: "Great +3", 2: "Good +2", 1: "A bit good +1",
   "-1": "A bit bad −1", "-2": "Bad −2", "-3": "Very bad −3",
 };
+// The same labels in Chinese are the event form's own (i18n.js).
+const IMPACT_KEYS = {
+  3: "events.great", 2: "events.good", 1: "events.bitGood", "-1": "events.bitBad", "-2": "events.bad", "-3": "events.veryBad",
+};
 
 // Space around the plot, in pixels. None at the sides: the curve's mountains run off both edges of the page.
 const CHART_TOP = 44;
@@ -69,6 +73,7 @@ const MIN_LABEL_GAP = 8;
 const CHART_TEXT_SIZE = 13;
 // Rough width of one character in a marker label, in pixels.
 const LABEL_CHAR_WIDTH = 7.2;
+const LABEL_WIDE_CHAR_WIDTH = 13; // a Chinese character is about as wide as the text is tall
 
 // Common events: picking one of these titles fills in its type, effect, and how long it lasts.
 const PRESET_EVENTS = {
@@ -95,6 +100,15 @@ const PRESET_EVENTS = {
   "Fell out with a friend": { category: "friends", impact: -1, lasting: false },
 };
 
+// The common events in Chinese, each the same event as its English one.
+const PRESET_EVENTS_ZH = {
+  上大学: "Started college", 毕业: "Graduated", 考试没考好: "Failed an exam", 找到工作: "Got a job", 升职: "Got promoted", 丢了工作: "Lost my job",
+  开始创业: "Started a business", 加薪: "Got a raise", 买房: "Bought a home", 亏了钱: "Lost money", 恋爱了: "Fell in love",
+  结婚: "Got married", 分手: "Broke up", 有了孩子: "Had a child", 失去一位家人: "Lost a family member", 生病: "Got sick",
+  病好了: "Recovered from an illness", 搬到新城市: "Moved to a new city", 出国: "Moved abroad", 交到好朋友: "Made a close friend",
+  和朋友闹翻: "Fell out with a friend",
+};
+
 // One-sentence, everyday explanations of Bazi terms, shown when someone hovers or taps the term.
 const TERM_TIPS = {
   "Day master": "The character that stands for you: the top of your day pillar.",
@@ -112,12 +126,28 @@ const TERM_TIPS = {
   punishment: "Three animals that rub each other the wrong way.",
 };
 
+// The same tips for the Chinese words. Chinese has no spaces between words, so these are found anywhere in a line.
+const TERM_TIPS_ZH = {
+  大运: "人生中十年一段的季节，每一段带来自己的五行。",
+  流年: "这一年自己的天干地支，每年都不一样。",
+  比劫: "和你同一种五行：朋友、对手和你自己。",
+  印星: "生你的五行：学习、老师和支持。",
+  食伤: "你生的五行：才华、表达和创造力。",
+  财星: "你克的五行：钱、回报和可以抓住的机会。",
+  官杀: "克你的五行：事业、规矩和压力。",
+  相冲: "生肖里正对面的两个动物，互相拉扯。",
+  相合: "合得来的两个动物联手。",
+  三合: "三个一起合作、合成一种五行的动物。",
+  三刑: "三个互相看不顺眼的动物。",
+};
+
 // Wraps the first mention of each Bazi term in text with a small tip, never touching the inside
 // of a tip already added.
 function withTermTips(text) {
   let parts = [text];
-  for (const [term, tip] of Object.entries(TERM_TIPS)) {
-    const pattern = new RegExp(`\\b${term}\\b`);
+  const tips = inChinese() ? TERM_TIPS_ZH : TERM_TIPS;
+  for (const [term, tip] of Object.entries(tips)) {
+    const pattern = inChinese() ? new RegExp(term) : new RegExp(`\\b${term}\\b`);
     const index = parts.findIndex((part, i) => i % 2 === 0 && pattern.test(part));
     if (index < 0) continue;
     const part = parts[index];
@@ -133,6 +163,33 @@ function termTip(label, tip) {
   return `<span class="term" tabindex="0" data-tip="${tip}">${label}</span>`;
 }
 
+// ---------- Language ----------
+
+function inChinese() {
+  return I18n.language() === "zh";
+}
+
+function elementName(element) {
+  return inChinese() ? element : Bazi.ELEMENT_NAMES[element];
+}
+
+function groupName(group) {
+  return (inChinese() ? Bazi.GROUP_NAMES_ZH : Bazi.GROUP_NAMES)[group];
+}
+
+// A place from places.js as it reads in the current language; places keep their English names as values.
+function placeName(name) {
+  return inChinese() ? PLACE_NAMES_ZH[name] ?? name : name;
+}
+
+function impactLabel(impact) {
+  return inChinese() ? I18n.ZH[IMPACT_KEYS[impact]] : IMPACT_LABELS[impact];
+}
+
+function eventsWord(count) {
+  return I18n.t(count === 1 ? "word.event" : "word.events");
+}
+
 const ELEMENT_CLASS = { 木: "wood", 火: "fire", 土: "earth", 金: "metal", 水: "water" };
 
 const state = {
@@ -144,7 +201,7 @@ const state = {
   strengthShift: 0,
   followUps: [],
   previousPoints: null, // the curve before the last event change, drawn as a gray line
-  lastChange: "",
+  lastChange: null, // what that change was: { key, title }, written out in the current language when shown
   editingId: null, // the event being edited in the form, if any
   justAddedId: null, // the event added last, shown first, right under the form, until the next change
   justAddedGlow: false, // whether that event still has to glow once (style.css)
@@ -281,18 +338,18 @@ function hourCandidates(birth) {
 // ---------- Validation ----------
 
 function validateBirth(birth) {
-  if (!birth.date) return "Please enter your birth date as YYYY/MM/DD, for example 2004/05/12.";
+  if (!birth.date) return I18n.t("error.birthDate");
   const year = Number(birth.date.slice(0, 4));
   if (year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) {
-    return `Birth year must be between ${MIN_BIRTH_YEAR} and ${MAX_BIRTH_YEAR}.`;
+    return I18n.t("error.birthYear", { min: MIN_BIRTH_YEAR, max: MAX_BIRTH_YEAR });
   }
   if (birth.hourKnown && !birth.time) {
-    return "Please enter your birth time as HH:MM on a 24-hour clock (for example 14:30), or tick \"I don't know my birth time\".";
+    return I18n.t("error.birthTime");
   }
   if (birth.hourKnown && birth.place && !findBirthPlace(birth.place)) {
-    return "Please finish choosing your birth place, or set the country to \"Not listed\".";
+    return I18n.t("error.birthPlace");
   }
-  if (!birth.gender) return "Please choose a gender (it sets the direction of your luck cycles).";
+  if (!birth.gender) return I18n.t("error.gender");
   return null;
 }
 
@@ -300,11 +357,11 @@ function validateEvent(year, title, category) {
   const firstYear = state.timeline[0].year;
   const lastYear = state.timeline[state.timeline.length - 1].year;
   if (!Number.isInteger(year) || year < firstYear || year > lastYear) {
-    return `Year must be between ${firstYear} and ${lastYear}.`;
+    return I18n.t("error.eventYear", { first: firstYear, last: lastYear });
   }
-  if (!title) return "Please write what happened.";
-  if (title.length > 40) return "Please keep the description under 40 characters.";
-  if (!category) return "Please choose what type of event this is.";
+  if (!title) return I18n.t("error.eventTitle");
+  if (title.length > 40) return I18n.t("error.eventTitleLong");
+  if (!category) return I18n.t("error.eventType");
   return null;
 }
 
@@ -312,7 +369,7 @@ function validateEvent(year, title, category) {
 
 function elementSpan(character) {
   const element = Bazi.STEM_ELEMENT[character] || branchElement(character);
-  return `<span class="glyph ${ELEMENT_CLASS[element]}" title="${Bazi.ELEMENT_NAMES[element]}">${character}</span>`;
+  return `<span class="glyph ${ELEMENT_CLASS[element]}" title="${elementName(element)}">${character}</span>`;
 }
 
 function branchElement(branch) {
@@ -322,28 +379,30 @@ function branchElement(branch) {
 
 function renderPillars(chart, hourEstimated) {
   const columns = [
-    ["Year", chart.pillars.year],
-    ["Month", chart.pillars.month],
-    ["Day", chart.pillars.day],
-    [hourEstimated ? "Hour (est.)" : "Hour", chart.pillars.time],
+    [I18n.t("pillars.year"), chart.pillars.year],
+    [I18n.t("pillars.month"), chart.pillars.month],
+    [I18n.t("pillars.day"), chart.pillars.day],
+    [I18n.t(hourEstimated ? "pillars.hourEstimated" : "pillars.hour"), chart.pillars.time],
   ];
   elements.pillars.innerHTML = columns
     .map(([label, pillar]) => {
       const body = pillar
-        ? `${elementSpan(pillar[0])}${elementSpan(pillar[1])}<div class="pillar-name">${Bazi.ganZhiName(pillar)}</div>`
-        : `<span class="glyph unknown">?</span><span class="glyph unknown">?</span><div class="pillar-name">Unknown</div>`;
+        ? `${elementSpan(pillar[0])}${elementSpan(pillar[1])}<div class="pillar-name">${Bazi.ganZhiName(pillar, I18n.language())}</div>`
+        : `<span class="glyph unknown">?</span><span class="glyph unknown">?</span><div class="pillar-name">${I18n.t("pillars.unknown")}</div>`;
       const estimated = hourEstimated && pillar === chart.pillars.time ? " estimated" : "";
       return `<div class="pillar${estimated}"><div class="pillar-label">${label}</div>${body}</div>`;
     })
     .join("");
 }
 
+// "Yang Fire Horse 丙午", or in Chinese "丙午（阳火 马）".
 function ganZhiLabel(ganZhi) {
-  return `${Bazi.ganZhiName(ganZhi)} ${ganZhi}`;
+  return inChinese() ? `${ganZhi}（${Bazi.ganZhiName(ganZhi, "zh")}）` : `${Bazi.ganZhiName(ganZhi)} ${ganZhi}`;
 }
 
+// "Fire 火" in English; in Chinese the character says it all.
 function elementLabel(element) {
-  return `${Bazi.ELEMENT_NAMES[element]} ${element}`;
+  return inChinese() ? element : `${Bazi.ELEMENT_NAMES[element]} ${element}`;
 }
 
 function twoDigits(number) {
@@ -354,8 +413,13 @@ function solarTimeLine(solarTime) {
   if (!solarTime) return "";
   const { place, solar, clockTime } = solarTime;
   const minutes = solar.correctionMinutes;
-  return `<p>True solar time: <strong>${twoDigits(solar.hour)}:${twoDigits(solar.minute)}</strong>
-    (clock ${clockTime} in ${place.name}, ${minutes >= 0 ? "+" : "−"}${Math.abs(minutes)} min)</p>`;
+  const city = state.birth?.place?.city;
+  return `<p>${I18n.t("summary.solarTime", {
+    time: `${twoDigits(solar.hour)}:${twoDigits(solar.minute)}`,
+    clock: clockTime,
+    place: inChinese() && city ? placeName(city) : place.name,
+    minutes: `${minutes >= 0 ? "+" : "−"}${Math.abs(minutes)}`,
+  })}</p>`;
 }
 
 function factTile(label, value, note = "") {
@@ -367,10 +431,13 @@ function factTile(label, value, note = "") {
 function strengthLine(chart, strengthShift) {
   const percent = Math.round(chart.supportRatio * 100);
   const lean = strengthShift
-    ? `; your events lean it ${strengthShift > 0 ? "stronger" : "weaker"}, from
-      ${Math.round(chart.naturalSupportRatio * 100)}% to ${percent}%`
+    ? I18n.t("strength.lean", {
+        way: I18n.t(strengthShift > 0 ? "strength.stronger" : "strength.weaker"),
+        from: Math.round(chart.naturalSupportRatio * 100),
+        to: percent,
+      })
     : "";
-  return `${chart.strengthLabel} (${percent}% of the chart supports it${lean})`;
+  return I18n.t("strength.line", { label: I18n.t(`strength.${chart.strengthLabel}`), percent, lean });
 }
 
 // For an unknown birth hour: which hour the past events point to, or how many more are needed.
@@ -380,18 +447,19 @@ function hourEstimateLine() {
   if (!estimate) {
     const pastCount = state.events.filter((e) => e.year <= CURRENT_YEAR).length;
     const missing = Bazi.MIN_RECTIFY_EVENTS - pastCount;
-    return `<p>Birth hour unknown: add ${missing} more past ${missing === 1 ? "event" : "events"} and your
-      events will estimate it.</p>`;
+    return `<p>${I18n.t("summary.hourMissing", { missing, events: eventsWord(missing) })}</p>`;
   }
   if (!estimate.clear) {
-    return `<p>Birth hour unknown: your ${estimate.eventCount} past events don't point to one hour yet.
-      Adding more, especially big ones, helps.</p>`;
+    return `<p>${I18n.t("summary.hourUnclear", { count: estimate.eventCount })}</p>`;
   }
   const [best, runnerUp] = estimate.ranking;
-  return `<p>Birth hour estimated from your ${estimate.eventCount} past events:
-    <strong>${Bazi.hourLabel(best.candidate.branch)} ${best.candidate.branch}时</strong>.
-    <span class="muted">Next most likely: ${Bazi.hourLabel(runnerUp.candidate.branch)}. This is a guess from
-    your events, not your real birth time.</span></p>`;
+  const language = I18n.language();
+  const bestHour = inChinese()
+    ? Bazi.hourLabel(best.candidate.branch, language)
+    : `${Bazi.hourLabel(best.candidate.branch)} ${best.candidate.branch}时`;
+  return `<p>${I18n.t("summary.hourEstimated", { count: estimate.eventCount })}
+    <strong>${bestHour}</strong>.
+    <span class="muted">${I18n.t("summary.hourRunnerUp", { hour: Bazi.hourLabel(runnerUp.candidate.branch, language) })}</span></p>`;
 }
 
 // The five elements on a ring, in the order they feed each other (生), with the lines across showing
@@ -430,15 +498,15 @@ function renderElementCycle(chart) {
       // The label above the top circle is lifted so its second line clears the circle.
       const lift = ry < center - ringRadius ? 14 : 0;
       const group = Bazi.relationTo(chart.dayElement, element);
-      const role = group === "same" ? "You" : Bazi.GROUP_NAMES[group];
+      const role = group === "same" ? I18n.t("cycle.you") : groupName(group);
       const feeling = Bazi.elementFeeling(chart, element);
       return `<g class="cycle-node ${feeling}">
         <circle cx="${x}" cy="${y}" r="${nodeRadius}" style="fill: var(--${ELEMENT_CLASS[element]})" />
-        <text x="${x}" y="${y - 3}" class="node-name">${Bazi.ELEMENT_NAMES[element]}</text>
-        <text x="${x}" y="${y + 14}" class="node-zh">${element}</text>
+        <text x="${x}" y="${inChinese() ? y + 6 : y - 3}" class="node-name">${elementName(element)}</text>
+        ${inChinese() ? "" : `<text x="${x}" y="${y + 14}" class="node-zh">${element}</text>`}
         <text x="${rx}" y="${ry - 2 - lift}" class="node-role" text-anchor="${anchor}">${role}</text>
         <text x="${rx}" y="${ry + 14 - lift}" class="node-feeling" text-anchor="${anchor}">${
-          feeling === "helps" ? "helps you" : feeling === "strains" ? "strains you" : "neutral"
+          I18n.t(feeling === "helps" ? "cycle.helps" : feeling === "strains" ? "cycle.strains" : "cycle.neutral")
         }</text>
       </g>`;
     })
@@ -446,7 +514,7 @@ function renderElementCycle(chart) {
 
   elements.elementCycle.innerHTML = `
     <svg viewBox="-60 -24 ${size + 120} ${size + 34}" role="img"
-      aria-label="The five elements: each feeds the next around the ring and holds back the one two steps on">
+      aria-label="${I18n.t("cycle.label")}">
       <defs>
         <marker id="feeds-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0,0 L10,5 L0,10 z" class="feeds-head" />
@@ -466,17 +534,21 @@ function renderSummary(chart, yunStart, solarTime, strengthShift) {
     .join("");
   const climate = chart.climate
     ? factTile(
-        termTip(`Born in ${chart.climate.season}`, "A chart born in a cold or hot season wants the opposite to balance it."),
-        `needs ${elementLabel(chart.climate.element)}`,
+        termTip(I18n.t("summary.bornIn", { season: I18n.t(`summary.${chart.climate.season}`) }), I18n.t("summary.seasonTip")),
+        I18n.t("summary.needs", { element: elementLabel(chart.climate.element) }),
       )
     : "";
+  const you = inChinese()
+    ? `<strong>${chart.dayStem}${chart.dayElement}（${Bazi.stemName(chart.dayStem, "zh")}）</strong>`
+    : `<strong>${Bazi.stemName(chart.dayStem)} ${chart.dayStem}</strong>`;
+  const pattern = inChinese() ? `<strong>${chart.pattern.zh}</strong>` : `<strong>${chart.pattern.en} ${chart.pattern.zh}</strong>`;
   elements.summary.innerHTML = `
     <div class="fact-tiles">
-      ${factTile(termTip("You are", TERM_TIPS["Day master"]), `<strong>${Bazi.stemName(chart.dayStem)} ${chart.dayStem}</strong>`, strengthLine(chart, strengthShift))}
-      ${factTile(termTip("Helps you", "Years rich in these elements score higher on your curve."), favorable || "close to balanced")}
-      ${factTile(termTip("Pattern", TERM_TIPS["Chart pattern"]), `<strong>${chart.pattern.en} ${chart.pattern.zh}</strong>`, `about ${chart.pattern.meaning}`)}
+      ${factTile(termTip(I18n.t("summary.youAre"), I18n.t("tip.dayMaster")), you, strengthLine(chart, strengthShift))}
+      ${factTile(termTip(I18n.t("summary.helpsYou"), I18n.t("summary.helpsTip")), favorable || I18n.t("summary.balanced"))}
+      ${factTile(termTip(I18n.t("summary.pattern"), I18n.t("tip.pattern")), pattern, I18n.t("summary.about", { meaning: inChinese() ? chart.pattern.meaningZh : chart.pattern.meaning }))}
       ${climate}
-      ${factTile(termTip("Luck cycles", TERM_TIPS["luck cycle"]), `from age <strong>${yunStart.age}</strong> (${yunStart.year})`, `running ${yunStart.forward ? "forward" : "backward"}, the shaded bands on your curve`)}
+      ${factTile(termTip(I18n.t("summary.luck"), I18n.t("tip.luck")), I18n.t("summary.luckFrom", { age: yunStart.age, year: yunStart.year }), I18n.t(yunStart.forward ? "summary.forward" : "summary.backward"))}
     </div>
     ${solarTimeLine(solarTime)}
     ${hourEstimateLine()}`;
@@ -507,23 +579,27 @@ function shownStem() {
 // The character is the day master's traditional image, so it never changes; only the line about
 // how strong it is follows the chart. Another character picked in the gallery is shown the same way, without that line.
 function renderCharacter(chart) {
-  const yours = Characters.forChart(chart);
+  const language = I18n.language();
+  const yours = Characters.forChart(chart, language);
   const previewing = state.previewStem !== null && state.previewStem !== yours.stem;
-  const character = previewing ? { stem: state.previewStem, ...Characters.PROFILES[state.previewStem] } : yours;
+  const character = previewing
+    ? { stem: state.previewStem, ...Characters.profile(state.previewStem, language) }
+    : yours;
+  // In Chinese the kind is said in Chinese (阴火); in English it's the stem's English name (Yin Fire).
+  const kind = language === "zh" ? character.kind : Bazi.stemName(character.stem);
   elements.characterCard.innerHTML = `
-    ${previewing ? `<p class="preview-note">Looking at another character.
-      <button type="button" class="link-button" id="back-to-yours">Back to yours, ${yours.name}</button></p>` : ""}
+    ${previewing ? `<p class="preview-note">${I18n.t("character.previewNote")}
+      <button type="button" class="link-button" id="back-to-yours">${I18n.t("character.backToYours", { name: yours.name })}</button></p>` : ""}
     <p class="character-zh" lang="zh">${character.baziName}</p>
     <h3 class="character-name">${character.name}</h3>
     <p class="character-tagline">${character.tagline}</p>
     <ul class="character-traits">${character.traits.map((trait) => `<li>${trait}</li>`).join("")}</ul>
     <dl class="character-facts">
-      <dt>${previewing ? "Its gift" : "Your gift"}</dt><dd>${character.gift}</dd>
-      <dt>Watch out for</dt><dd>${character.watch}</dd>
-      ${previewing ? "" : `<dt>In your chart</dt><dd>${character.strengthNote}</dd>`}
+      <dt>${I18n.t(previewing ? "character.itsGift" : "character.yourGift")}</dt><dd>${character.gift}</dd>
+      <dt>${I18n.t("character.watch")}</dt><dd>${character.watch}</dd>
+      ${previewing ? "" : `<dt>${I18n.t("character.inYourChart")}</dt><dd>${character.strengthNote}</dd>`}
     </dl>
-    <p class="hint">${Bazi.stemName(character.stem)}, one of ten. In Chinese tradition, the day you were born gives you
-      one of ten images from nature.</p>`;
+    <p class="hint">${I18n.t("character.oneOfTen", { kind, baziName: character.baziName })}</p>`;
   document.getElementById("back-to-yours")?.addEventListener("click", () => showCharacter(null));
   const painting = Characters.PAINTINGS[character.stem];
   elements.characterPicture.innerHTML = Characters.picture(character.stem, character.name);
@@ -541,12 +617,11 @@ function renderCharacter(chart) {
     (stem) => `<li class="${stem === yours.stem ? "yours" : ""}"><button type="button" class="gallery-pick"
       data-stem="${stem}" aria-pressed="${stem === character.stem}">
       <span class="character-picture">${galleryPicture(stem)}</span>
-      <strong>${Characters.PROFILES[stem].name}</strong>
+      <strong>${Characters.profile(stem, language).name}</strong>
       <span class="gallery-zh" lang="zh">${Characters.PROFILES[stem].baziName}</span>
-      <span class="hint">${stem === yours.stem ? "You" : Characters.PROFILES[stem].tagline}</span></button></li>`,
+      <span class="hint">${stem === yours.stem ? I18n.t("gallery.you") : Characters.profile(stem, language).tagline}</span></button></li>`,
   ).join("");
-  elements.curveLead.textContent =
-    "These mountains are your own ups and downs, from birth to 100. It's a game, not a prediction: nothing here decides your future.";
+  elements.curveLead.textContent = I18n.t("curve.lead");
 }
 
 // A style.css color. The character's own colors are read as applyPalette() set them, not as they are on screen, since
@@ -627,10 +702,10 @@ function renderChart() {
         formatter: (params) => {
           const point = points[params[0].dataIndex];
           const eventLines = point.events
-            .map((e) => `<br>📌 ${escapeHtml(e.title)} (${IMPACT_LABELS[e.impact]})`)
+            .map((e) => `<br>📌 ${escapeHtml(e.title)} (${impactLabel(e.impact)})`)
             .join("");
-          return `<strong>${point.year} · age ${point.age}</strong><br>
-            Score ${point.score} (${formatChange(point.change)})${eventLines}`;
+          const tip = { year: point.year, age: point.age, score: point.score, change: formatChange(point.change) };
+          return `${I18n.t("curve.tip", tip)}${eventLines}`;
         },
       },
       xAxis: {
@@ -643,7 +718,7 @@ function renderChart() {
           fontSize: CHART_TEXT_SIZE,
           alignMinLabel: "left",
           showMaxLabel: false,
-          formatter: (value) => `${value}\nage ${Number(value) - points[0].year}`,
+          formatter: (value) => `${value}\n${I18n.t("curve.age", { age: Number(value) - points[0].year })}`,
         },
         axisLine: { show: false },
         axisTick: { show: false },
@@ -917,7 +992,8 @@ function phaseMarkArea(zoom = chartView.getOption().dataZoom[0]) {
     return [
       [
         {
-          name: `${phase.phrase.en}\n${phase.phrase.zh}`,
+          // In Chinese the idiom says it all; in English it stands under the English.
+          name: inChinese() ? phase.phrase.zh : `${phase.phrase.en}\n${phase.phrase.zh}`,
           xAxis: String(startYear),
           yAxis: phaseStripTop(),
           itemStyle: { color: i % 2 === 0 ? cssVar("--ground-deep") : "transparent" },
@@ -956,8 +1032,13 @@ function shortTitle(title) {
   return title.length > 12 ? title.slice(0, 12) + "…" : title;
 }
 
+// About how wide a marker's label is drawn, in pixels, so labels that would overlap can be hidden.
+function labelWidth(text) {
+  return [...text].reduce((sum, char) => sum + (/[\u3000-\u9fff\uff00-\uffef]/.test(char) ? LABEL_WIDE_CHAR_WIDTH : LABEL_CHAR_WIDTH), 0);
+}
+
 function withMore(text, count) {
-  return count > 1 ? `${text} +${count - 1} more` : text;
+  return count > 1 ? I18n.t("curve.more", { text, more: count - 1, count }) : text;
 }
 
 // On a small plate, so it stays readable over the sky, the mountains, or the character.
@@ -1023,7 +1104,8 @@ function chartMarkPoints(zoom = chartView.getOption().dataZoom[0]) {
   const followUpsByYear = groupByYear(state.followUps.filter((f) => !eventsByYear.has(f.year)));
   for (const [year, followUps] of followUpsByYear) {
     const point = state.points.find((p) => p.year === year);
-    marks.push(forecastDiamond(point, withMore(`↳ ${followUps[0].short}`, followUps.length)));
+    const name = Bazi.forecastName(followUps[0].short, I18n.language());
+    marks.push(forecastDiamond(point, withMore(`↳ ${name}`, followUps.length)));
   }
 
   const phaseHasFollowUp = (point) =>
@@ -1031,7 +1113,7 @@ function chartMarkPoints(zoom = chartView.getOption().dataZoom[0]) {
   for (const point of Bazi.keyFutureYears(state.points, state.phases, CURRENT_YEAR)) {
     if (point.age >= FADE_FROM_AGE) continue; // lost in the fading end
     if (phaseHasFollowUp(point) || followUpsByYear.has(point.year)) continue;
-    marks.push(forecastDiamond(point, `✦ ${Bazi.predictYear(point).short}`));
+    marks.push(forecastDiamond(point, `✦ ${Bazi.forecastName(Bazi.predictYear(point).short, I18n.language())}`));
   }
 
   const yearWidth = pixelsPerYear(zoom);
@@ -1041,7 +1123,7 @@ function chartMarkPoints(zoom = chartView.getOption().dataZoom[0]) {
   const firstYear = state.points[0].year;
   const shown = [];
   for (const mark of marks) {
-    const width = mark.text.length * LABEL_CHAR_WIDTH;
+    const width = labelWidth(mark.text);
     const index = mark.year - firstYear;
     const x = index * yearWidth;
     // A label centered on a marker near the chart's edge would be cut off, so it runs inward instead.
@@ -1072,7 +1154,7 @@ function chartMarkPoints(zoom = chartView.getOption().dataZoom[0]) {
 function formatChange(change) {
   if (change > 0) return `▲ ${change}`;
   if (change < 0) return `▼ ${Math.abs(change)}`;
-  return "no change";
+  return I18n.t("curve.noChange");
 }
 
 // Clicking anywhere in a year's column selects that year.
@@ -1146,21 +1228,25 @@ function showYearDetail() {
 function renderYearDetail() {
   const point = state.points.find((p) => p.year === state.selectedYear);
   if (!point) {
-    elements.yearDetail.innerHTML = `<p class="muted">Tap any year on the curve to read about it.</p>`;
+    elements.yearDetail.innerHTML = `<p class="muted">${I18n.t("year.tapHint")}</p>`;
     return;
   }
   const eventItems = point.events
     .map((e) => `<li>📌 ${escapeHtml(e.title)} (${eventDescription(e)})</li>`)
     .join("");
   elements.yearDetail.innerHTML = `
-    <h3>${point.year} · age ${point.age}</h3>
-    <p class="muted">Score ${point.score} (${formatChange(point.change)}) ·
-      year pillar ${ganZhiLabel(point.liuNian)} · luck cycle ${point.daYun ? ganZhiLabel(point.daYun) : "not started yet"}</p>
+    <h3>${I18n.t("year.heading", { year: point.year, age: point.age })}</h3>
+    <p class="muted">${I18n.t("year.facts", {
+      score: point.score,
+      change: formatChange(point.change),
+      pillar: ganZhiLabel(point.liuNian),
+      luck: point.daYun ? ganZhiLabel(point.daYun) : I18n.t("year.luckNotStarted"),
+    })}</p>
     ${phaseLine(point)}
     ${forecastLine(point)}
     ${yearExplanation(point)}
     ${eventItems ? `<ul class="detail-events">${eventItems}</ul>` : ""}
-    <button type="button" class="link-button" id="add-event-here">Add an event in this year</button>`;
+    <button type="button" class="link-button" id="add-event-here">${I18n.t("year.addHere")}</button>`;
   document.getElementById("add-event-here").addEventListener("click", () => {
     elements.eventYear.value = point.year;
     elements.eventTitle.focus();
@@ -1171,7 +1257,7 @@ function renderYearDetail() {
 // 0–100 scale moves the score from where the line before left it, so the year is built up step by step from 50; the
 // steps arrive one after another each time a year is opened.
 function yearExplanation(point) {
-  const { lines, summary } = Bazi.explainYear(state.adjustedChart, point);
+  const { lines, summary } = Bazi.explainYear(state.adjustedChart, point, I18n.language());
   let running = 50;
   const steps = lines.map((line, index) => {
     const from = running;
@@ -1185,13 +1271,13 @@ function yearExplanation(point) {
       </li>`;
   });
   return `<div class="year-explain">
-    <p class="explain-title">Why ${point.year} looks like this</p>
+    <p class="explain-title">${I18n.t("year.why", { year: point.year })}</p>
     <ul>
-      <li class="explain-start"><span class="explain-text">Every year starts at the middle.</span>
+      <li class="explain-start"><span class="explain-text">${I18n.t("year.start")}</span>
         <span class="explain-points">50</span>
         <span class="explain-track" aria-hidden="true"><span class="explain-dot" style="--at: 50%"></span></span></li>
       ${steps.join("")}
-      <li class="explain-total" style="--step: ${lines.length + 1}"><span class="explain-text">This year's score</span>
+      <li class="explain-total" style="--step: ${lines.length + 1}"><span class="explain-text">${I18n.t("year.score")}</span>
         <span class="explain-points">${point.score}</span>
         <span class="explain-track" aria-hidden="true"><span class="explain-dot" style="--at: ${point.score}%"></span></span></li>
     </ul>
@@ -1201,29 +1287,39 @@ function yearExplanation(point) {
 
 function forecastLine(point) {
   if (point.year < CURRENT_YEAR) return "";
+  const language = I18n.language();
+  const gap = inChinese() ? "" : " "; // Chinese puts no space between sentences
   const followUps = state.followUps
     .filter((f) => f.year === point.year)
-    .map(
-      (f) => `<p class="forecast"><span class="forecast-label">↳ ${f.short}.</span> ${f.text}
-        <span class="muted">Follows from "${escapeHtml(f.event.title)}" (${f.event.year}).</span></p>`,
-    )
+    .map((f) => {
+      const followUp = Bazi.forecastIn(f, language);
+      return `<p class="forecast"><span class="forecast-label">${I18n.t("year.followUp", { name: followUp.short })}</span>${gap}${
+        followUp.text}${gap}<span class="muted">${I18n.t("year.followsFrom", { title: escapeHtml(f.event.title), year: f.event.year })}</span></p>`;
+    })
     .join("");
-  const forecast = Bazi.predictYear(point);
-  return `${followUps}<p class="forecast"><span class="forecast-label">✦ Forecast: ${forecast.short}.</span> ${forecast.text}
-    <span class="muted">Just for fun, not a prediction.</span></p>`;
+  const forecast = Bazi.forecastIn(Bazi.predictYear(point), language);
+  return `${followUps}<p class="forecast"><span class="forecast-label">${I18n.t("year.forecast", { name: forecast.short })}</span>${gap}${
+    forecast.text}${gap}<span class="muted">${I18n.t("year.justForFun")}</span></p>`;
 }
 
 function phaseLine(point) {
   const phase = state.phases.find((p) => point.year >= p.startYear && point.year <= p.endYear);
   if (!phase) return "";
-  return `<p class="phase-line"><strong>${phase.phrase.en} ${phase.phrase.zh}</strong>
-    <span class="muted">· ages ${phase.startAge}–${phase.endAge} (${phase.startYear}–${phase.endYear}),
-    average score ${phase.averageScore}</span></p>`;
+  const name = inChinese() ? phase.phrase.zh : `${phase.phrase.en} ${phase.phrase.zh}`;
+  const span = {
+    startAge: phase.startAge,
+    endAge: phase.endAge,
+    startYear: phase.startYear,
+    endYear: phase.endYear,
+    average: phase.averageScore,
+  };
+  return `<p class="phase-line"><strong>${name}</strong> <span class="muted">${I18n.t("year.phase", span)}</span></p>`;
 }
 
 function eventDescription(event) {
   const category = Bazi.EVENT_CATEGORIES[event.category] || Bazi.EVENT_CATEGORIES.other;
-  return `${category.en} · ${event.lasting ? "Lasting" : "One-time"} · ${IMPACT_LABELS[event.impact]}`;
+  const kind = I18n.t(event.lasting ? "events.lastingShort" : "events.onceShort");
+  return `${inChinese() ? category.zh : category.en} · ${kind} · ${impactLabel(event.impact)}`;
 }
 
 function signed(value) {
@@ -1244,17 +1340,18 @@ function renderChangeNote() {
   const themes = Object.entries(change.futureByTheme)
     .filter(([, diff]) => Math.abs(diff) >= 0.5)
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
-    .map(([theme, diff]) => `${Bazi.GROUP_NAMES[theme]} years ${signed(diff)}`);
+    .map(([theme, diff]) => I18n.t("change.themeYears", { theme: groupName(theme), diff: signed(diff) }));
   const parts = [];
-  if (themes.length) parts.push(`from ${CURRENT_YEAR} on: ${themes.join(", ")}`);
-  if (Math.abs(change.pastAverage) >= 0.1) parts.push(`earlier years ${signed(change.pastAverage)} on average`);
+  if (themes.length) parts.push(I18n.t("change.fromNow", { year: CURRENT_YEAR, themes: themes.join(I18n.t("list.join")) }));
+  if (Math.abs(change.pastAverage) >= 0.1) parts.push(I18n.t("change.earlier", { diff: signed(change.pastAverage) }));
   const hourBranch = estimatedHourBranch();
   if (hourBranch && hourBranch !== state.previousHourBranch) {
-    parts.push(`your estimated birth hour is now the ${Bazi.hourLabel(hourBranch)}`);
+    parts.push(I18n.t("change.hour", { hour: Bazi.hourLabel(hourBranch, I18n.language()) }));
   }
+  const lastChange = I18n.t(state.lastChange.key, { title: escapeHtml(state.lastChange.title) });
   elements.changeNote.hidden = false;
-  elements.changeNote.innerHTML = `<span class="ghost-key"></span> Gray dashed line: your curve before
-    ${escapeHtml(state.lastChange)}. ${parts.length ? `It changed ${parts.join("; ")}.` : "Nothing changed much."}`;
+  elements.changeNote.innerHTML = `<span class="ghost-key"></span> ${I18n.t("change.ghost", { change: lastChange })}
+    ${parts.length ? I18n.t("change.changed", { parts: parts.join(I18n.t("change.join")) }) : I18n.t("change.nothing")}`;
 }
 
 // The events by year, except the one just added, which comes first, right under the Add event button, so it is seen
@@ -1273,8 +1370,8 @@ function renderEvents() {
         <span class="event-title">${escapeHtml(event.title)}</span>
         <span class="event-impact">${eventDescription(event)}</span>
         <span class="event-buttons">
-          <button type="button" class="edit" data-id="${event.id}" aria-label="Edit event: ${escapeHtml(event.title)}">Edit</button>
-          <button type="button" class="delete" data-id="${event.id}" aria-label="Delete event: ${escapeHtml(event.title)}">Delete</button>
+          <button type="button" class="edit" data-id="${event.id}" aria-label="${I18n.t("events.editLabel", { title: escapeHtml(event.title) })}">${I18n.t("events.edit")}</button>
+          <button type="button" class="delete" data-id="${event.id}" aria-label="${I18n.t("events.deleteLabel", { title: escapeHtml(event.title) })}">${I18n.t("events.delete")}</button>
         </span>
       </li>`,
     )
@@ -1292,18 +1389,17 @@ function renderCalibration(calibration) {
   const count = calibration.pastEventCount;
   if (count < Bazi.MIN_CALIBRATION_EVENTS) {
     const missing = Bazi.MIN_CALIBRATION_EVENTS - count;
-    elements.calibrationNote.textContent =
-      `Add ${missing} more past ${missing === 1 ? "event" : "events"} (this year or earlier) to tune your forecast.`;
+    elements.calibrationNote.textContent = I18n.t("calibration.missing", { missing, events: eventsWord(missing) });
     return;
   }
   const shifts = Object.entries(calibration.themeShift)
-    .map(([group, shift]) => `${Bazi.GROUP_NAMES[group]} years ${shift > 0 ? "+" : "−"}${Math.abs(shift)}`)
-    .join(", ");
+    .map(([group, shift]) => I18n.t("change.themeYears", { theme: groupName(group), diff: signed(shift) }))
+    .join(I18n.t("list.join"));
   elements.calibrationNote.innerHTML = `
-    Based on ${count} past events, ${shifts
-      ? `your forecast from ${CURRENT_YEAR} on is tuned: ${shifts}.`
-      : "your forecast has not changed."}
-    <span class="muted">With few events this could be coincidence, and fitting your past doesn't prove the future.</span>`;
+    ${shifts
+      ? I18n.t("calibration.tuned", { count, year: CURRENT_YEAR, shifts })
+      : I18n.t("calibration.unchanged", { count })}
+    <span class="muted">${I18n.t("calibration.caveat")}</span>`;
 }
 
 // Picks the chart to use: the birth data as entered, or, for an unknown hour, the hour that
@@ -1424,7 +1520,7 @@ elements.birthForm.addEventListener("submit", (event) => {
     arrive(() => showBirth(birth));
   } catch (err) {
     console.error(err);
-    elements.birthError.textContent = "Something went wrong reading that date. Please check it and try again.";
+    elements.birthError.textContent = I18n.t("error.reading");
     return;
   }
   state.atStart = false;
@@ -1524,7 +1620,7 @@ elements.eventForm.addEventListener("submit", (event) => {
   let description;
   if (state.editingId) {
     const index = state.events.findIndex((e) => e.id === state.editingId);
-    description = `editing "${state.events[index].title}"`;
+    description = { key: "events.editing", title: state.events[index].title };
     state.events[index] = { ...state.events[index], ...details };
     state.justAddedId = null;
   } else {
@@ -1532,7 +1628,7 @@ elements.eventForm.addEventListener("submit", (event) => {
     state.events.push({ id, ...details });
     state.justAddedId = id;
     state.justAddedGlow = true;
-    description = `adding "${title}"`;
+    description = { key: "events.adding", title };
   }
   state.selectedYear = year;
   stopEditing();
@@ -1550,7 +1646,7 @@ function startEditing(id) {
   elements.eventImpact.value = String(event.impact);
   elements.eventLasting.value = String(Boolean(event.lasting));
   elements.eventError.textContent = "";
-  elements.eventSubmit.textContent = "Save changes";
+  elements.eventSubmit.textContent = I18n.t("events.saveChanges");
   elements.eventCancel.hidden = false;
   renderEvents();
   elements.eventForm.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -1560,7 +1656,7 @@ function startEditing(id) {
 function stopEditing() {
   state.editingId = null;
   elements.eventForm.reset();
-  elements.eventSubmit.textContent = "Add event";
+  elements.eventSubmit.textContent = I18n.t("events.addButton");
   elements.eventCancel.hidden = true;
 }
 
@@ -1583,7 +1679,7 @@ elements.eventList.addEventListener("click", (event) => {
   state.events = state.events.filter((e) => e.id !== button.dataset.id);
   if (removed?.id === state.justAddedId) state.justAddedId = null;
   save();
-  recalculateAfterChange(`deleting "${removed.title}"`);
+  recalculateAfterChange({ key: "events.deleting", title: removed.title });
 });
 
 // Re-render on resize too, since phase labels are sized to the chart's width.
@@ -1606,12 +1702,12 @@ function applyPalette(stem) {
 // ---------- Start ----------
 
 function fillSelect(select, prompt, names) {
-  select.replaceChildren(new Option(prompt, ""), ...names.map((name) => new Option(name, name)));
+  select.replaceChildren(new Option(prompt, ""), ...names.map((name) => new Option(placeName(name), name)));
 }
 
 function fillRegions() {
   const country = BIRTH_COUNTRIES.find((c) => c.name === elements.birthCountry.value);
-  fillSelect(elements.birthRegion, "Choose…", country ? country.regions.map((r) => r.name) : []);
+  fillSelect(elements.birthRegion, I18n.t("places.choose"), country ? country.regions.map((r) => r.name) : []);
   if (country && country.regions.length === 1) elements.birthRegion.selectedIndex = 1;
 }
 
@@ -1619,7 +1715,7 @@ function fillCities() {
   const country = BIRTH_COUNTRIES.find((c) => c.name === elements.birthCountry.value);
   const region = country && country.regions.find((r) => r.name === elements.birthRegion.value);
   const cities = region ? Object.keys(region.cities) : [];
-  fillSelect(elements.birthCity, "Choose…", cities);
+  fillSelect(elements.birthCity, I18n.t("places.choose"), cities);
   if (cities.length === 1) elements.birthCity.selectedIndex = 1;
 }
 
@@ -1653,8 +1749,8 @@ function showPlaceMatches() {
   const { matches, active } = placeSearch;
   elements.placeResults.innerHTML = matches.length
     ? matches.map((place, i) => `<li role="option" id="place-option-${i}" aria-selected="${i === active}" data-index="${i}">
-        <strong>${place.city}</strong> · ${place.region === place.city ? "" : `${place.region}, `}${place.country}</li>`).join("")
-    : `<li class="place-none">No city found. Try the English or pinyin name, or choose below.</li>`;
+        <strong>${placeName(place.city)}</strong> · ${place.region === place.city ? "" : `${placeName(place.region)}${I18n.t("list.join")}`}${placeName(place.country)}</li>`).join("")
+    : `<li class="place-none">${I18n.t("places.none")}</li>`;
   const open = elements.placeSearch.value.trim() !== "";
   elements.placeResults.hidden = !open;
   elements.placeSearch.setAttribute("aria-expanded", String(open && matches.length > 0));
@@ -1710,7 +1806,7 @@ function setUpPlaceSearch() {
 }
 
 function fillBirthPlaces() {
-  for (const country of BIRTH_COUNTRIES) elements.birthCountry.add(new Option(country.name, country.name));
+  for (const country of BIRTH_COUNTRIES) elements.birthCountry.add(new Option(placeName(country.name), country.name));
   // Choosing in the selects by hand leaves the search field's last place behind, so it is cleared.
   for (const select of [elements.birthCountry, elements.birthRegion, elements.birthCity]) {
     select.addEventListener("change", () => {
@@ -1728,14 +1824,41 @@ function fillBirthPlaces() {
   });
 }
 
+// The common-event suggestions, in the current language.
+function fillEventPresets() {
+  const titles = inChinese() ? Object.keys(PRESET_EVENTS_ZH) : Object.keys(PRESET_EVENTS);
+  elements.eventPresets.replaceChildren(...titles.map((title) => new Option(title)));
+}
+
+// Writes again, in the current language, what code put in the forms: the place and event type choices, the
+// suggestions, and the event button.
+function relabelForms() {
+  for (const select of [elements.birthCountry, elements.birthRegion, elements.birthCity]) {
+    for (const option of select.options) if (option.value) option.text = placeName(option.value);
+    if (select.options[0] && !select.options[0].value && select !== elements.birthCountry) {
+      select.options[0].text = I18n.t("places.choose");
+    }
+  }
+  for (const option of elements.eventCategory.options) {
+    const category = Bazi.EVENT_CATEGORIES[option.value];
+    if (category) option.text = inChinese() ? category.zh : category.en;
+  }
+  fillEventPresets();
+  elements.eventSubmit.textContent = I18n.t(state.editingId ? "events.saveChanges" : "events.addButton");
+  // A message about the last try is cleared rather than left in the other language.
+  elements.birthError.textContent = "";
+  elements.eventError.textContent = "";
+}
+
 // Fills the event type list and the common-event suggestions; picking a suggestion fills its details.
 function setUpEventForm() {
   for (const [value, category] of Object.entries(Bazi.EVENT_CATEGORIES)) {
     elements.eventCategory.add(new Option(category.en, value));
   }
-  for (const title of Object.keys(PRESET_EVENTS)) elements.eventPresets.append(new Option(title));
+  fillEventPresets();
   elements.eventTitle.addEventListener("input", () => {
-    const preset = PRESET_EVENTS[elements.eventTitle.value.trim()];
+    const title = elements.eventTitle.value.trim();
+    const preset = PRESET_EVENTS[title] ?? PRESET_EVENTS[PRESET_EVENTS_ZH[title]];
     if (!preset) return;
     elements.eventCategory.value = preset.category;
     elements.eventImpact.value = String(preset.impact);
@@ -1743,15 +1866,28 @@ function setUpEventForm() {
   });
 }
 
+// The page opens in the language chosen last time; the 中文 / EN button switches and remembers it.
+function setUpLanguage() {
+  I18n.setLanguage(I18n.savedLanguage(), { remember: false });
+  document.getElementById("language-switch").addEventListener("click", () => {
+    I18n.setLanguage(I18n.language() === "zh" ? "en" : "zh");
+    // What code wrote is written again in the new language.
+    relabelForms();
+    if (state.birthData) recalculate();
+  });
+}
+
 function start() {
+  setUpLanguage();
   applyPalette();
   // Two frames: after the first paint, so opening the page doesn't ease in from the stylesheet's colors.
   requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add("colors-ease")));
   fillBirthPlaces();
   setUpPlaceSearch();
   setUpEventForm();
+  relabelForms();
   if (typeof Solar === "undefined" || typeof echarts === "undefined") {
-    elements.birthError.textContent = "The chart tools didn't load. Check your internet connection and refresh the page.";
+    elements.birthError.textContent = I18n.t("error.tools");
     return;
   }
   const saved = loadSaved();

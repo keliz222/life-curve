@@ -260,7 +260,67 @@ const Characters = (() => {
     },
   };
 
+  // The same ten in Chinese, in an old-book voice (Keli, 2026-12-10), kept to words a high-school reader knows.
+  // `kind` is the stem's yin or yang and element in plain words, for readers who don't know what 丁火 means.
+  const PROFILES_ZH = {
+    甲: {
+      name: "大树", kind: "阳木", tagline: "根深不移，岁岁向上。", traits: ["沉稳", "守正", "有志"],
+      gift: "人皆可倚，你担得起。", watch: "过刚易折，顺风亦是智慧。",
+      strong: "根深蒂固，风雨难撼。", weak: "尚是幼苗，宜得沃土。",
+    },
+    乙: {
+      name: "藤蔓", kind: "阴木", tagline: "遇墙则绕，逢隙即生。", traits: ["灵巧", "可亲", "坚韧"],
+      gift: "无论何处，皆能生根。", watch: "依附太久，莫忘本色。",
+      strong: "花开正盛，攀援极快。", weak: "新芽初发，得扶即高。",
+    },
+    丙: {
+      name: "太阳", kind: "阳火", tagline: "你一出现，满室生光。", traits: ["热忱", "慷慨", "坦荡"],
+      gift: "让人人都觉得被照见。", watch: "日不落则人倦，也要有黄昏。",
+      strong: "日正当中，光芒难掩。", weak: "旭日初升，温和而渐高。",
+    },
+    丁: {
+      name: "烛火", kind: "阴火", tagline: "暗处一灯，愈夜愈明。", traits: ["心细", "眼明", "情深"],
+      gift: "人所未见，你独见之。", watch: "照人太久，莫忘添油。",
+      strong: "焰稳风中，吹之不灭。", weak: "微火需护，有屏则明。",
+    },
+    戊: {
+      name: "高山", kind: "阳土", tagline: "人去山在，岿然不动。", traits: ["可靠", "沉静", "能忍"],
+      gift: "风雨之中，你是定处。", watch: "当行之时，莫再久立。",
+      strong: "巍巍高峰，远近可望。", weak: "青青小丘，得暖则高。",
+    },
+    己: {
+      name: "田园", kind: "阴土", tagline: "你在之处，万物生长。", traits: ["温厚", "务实", "随和"],
+      gift: "善成人之美。", watch: "养尽众人，莫忘自身。",
+      strong: "沃土千里，可予者多。", weak: "薄土一方，休养亦是收成。",
+    },
+    庚: {
+      name: "宝剑", kind: "阳金", tagline: "一言中的，直指要害。", traits: ["果决", "直率", "忠义"],
+      gift: "难事当先，从不回避。", watch: "争赢了理，莫丢了友。",
+      strong: "百炼成钢，堪当大任。", weak: "好剑初成，磨砺方利。",
+    },
+    辛: {
+      name: "珠玉", kind: "阴金", tagline: "毫厘之间，尽收眼底。", traits: ["精致", "细腻", "雅致"],
+      gift: "寻常之物，经你而美。", watch: "打磨无尽，完成亦是一种美。",
+      strong: "精雕细琢，自有光华。", weak: "尚在匠手，用心琢磨，光彩自现。",
+    },
+    壬: {
+      name: "大海", kind: "阳水", tagline: "浩浩汤汤，不可困守。", traits: ["大胆", "好奇", "自在"],
+      gift: "心比天高，所思甚远。", watch: "想法如潮，莫淹了计划。",
+      strong: "大潮正涨，力大需舵。", weak: "江河在途，终将入海。",
+    },
+    癸: {
+      name: "雨露", kind: "阴水", tagline: "润物无声，悄然改变。", traits: ["温柔", "敏感", "善想"],
+      gift: "力所不及之处，你能慢慢渗透。", watch: "入何屋，染何情，莫随众绪起伏。",
+      strong: "久雨绵绵，遍润诸根。", weak: "晨露一滴，小而清透。",
+    },
+  };
+
   const STEMS = Object.keys(PROFILES);
+
+  // A character in a language: the English profile, with the Chinese texts laid over it for "zh".
+  function profile(stem, language = "en") {
+    return language === "zh" ? { ...PROFILES[stem], ...PROFILES_ZH[stem] } : PROFILES[stem];
+  }
 
   // Finished paintings replace the code-drawn pictures above one by one; see art/character-prompts.md.
   // `layout` is how the painting sits in the scene: "stand" on the mountains, "vine", climbing up from the curve at the
@@ -445,10 +505,10 @@ const Characters = (() => {
   }
 
   // The character for a day master, with the line that fits how strong the chart is.
-  function forChart(chart) {
-    const profile = PROFILES[chart.dayStem];
-    return { stem: chart.dayStem, ...profile, strengthNote: chart.isStrong ? profile.strong : profile.weak };
+  function forChart(chart, language = "en") {
+    const character = profile(chart.dayStem, language);
+    return { stem: chart.dayStem, ...character, strengthNote: chart.isStrong ? character.strong : character.weak };
   }
 
-  return { STEMS, PROFILES, PAINTINGS, COLORS, palette, picture, forChart };
+  return { STEMS, PROFILES, PROFILES_ZH, profile, PAINTINGS, COLORS, palette, picture, forChart };
 })();

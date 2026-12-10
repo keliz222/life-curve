@@ -122,6 +122,29 @@ main,
   padding: 64px 16px 72px; /* room above the title for the Back to start button */
 }
 
+/* 中文 / EN, at the header's top right, where the Back to start button (top left) never is. */
+.language-switch {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  min-height: 40px;
+  min-width: 56px;
+  padding: 8px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--on-hero) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--hero) 70%, transparent);
+  color: var(--on-hero);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.language-switch:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 strong {
   font-weight: 600;
 }
@@ -1825,6 +1848,16 @@ button {
   /* On the right, clear of the scene's heading. */
   .results-bar {
     justify-content: flex-end;
+  }
+
+  /* On a phone the Back to start button takes the top right, so the language switch moves to the left. */
+  .language-switch {
+    top: 10px;
+    right: auto;
+    left: 16px;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
   }
 
   .back-to-start {

@@ -42,6 +42,21 @@ const Bazi = (() => {
     power: "Authority",
   };
 
+  // The same groups as Chinese readers name them.
+  const GROUP_NAMES_ZH = { same: "比劫", resource: "印星", output: "食伤", wealth: "财星", power: "官杀" };
+
+  const BRANCH_ANIMALS_ZH = {
+    子: "鼠", 丑: "牛", 寅: "虎", 卯: "兔", 辰: "龙", 巳: "蛇", 午: "马", 未: "羊", 申: "猴", 酉: "鸡", 戌: "狗", 亥: "猪",
+  };
+
+  const GROUP_MEANINGS_ZH = {
+    same: "自己和朋友",
+    resource: "学习和支持",
+    output: "才华和想法",
+    wealth: "钱和机会",
+    power: "事业和规矩",
+  };
+
   const GROUP_MEANINGS = {
     same: "self & friends",
     resource: "learning & support",
@@ -216,16 +231,16 @@ const Bazi = (() => {
   // 格局: the chart's structure, set by the main stem of the month branch. `helps` and `hurts`
   // are the ten-god groups that traditionally protect or damage that structure.
   const PATTERNS = {
-    directOfficer: { en: "Direct Officer", zh: "正官格", helps: ["wealth", "resource"], hurts: ["output"], meaning: "order, reputation, and steady advancement" },
-    sevenKillings: { en: "Seven Killings", zh: "七杀格", helps: ["output", "resource"], hurts: ["wealth"], meaning: "ambition and pressure that must be mastered" },
-    directWealth: { en: "Direct Wealth", zh: "正财格", helps: ["power", "output"], hurts: ["same"], meaning: "steady earning through patient work" },
-    indirectWealth: { en: "Indirect Wealth", zh: "偏财格", helps: ["power", "output"], hurts: ["same"], meaning: "opportunities, deals, and a wide social circle" },
-    directResource: { en: "Direct Resource", zh: "正印格", helps: ["power"], hurts: ["wealth"], meaning: "learning, protection, and good mentors" },
-    indirectResource: { en: "Indirect Resource", zh: "偏印格", helps: ["power"], hurts: ["wealth"], meaning: "unusual skills and independent thinking" },
-    eatingGod: { en: "Eating God", zh: "食神格", helps: ["wealth"], hurts: ["resource"], meaning: "talent, enjoyment, and an easy-going nature" },
-    hurtingOfficer: { en: "Hurting Officer", zh: "伤官格", helps: ["wealth", "resource"], hurts: ["power"], meaning: "brilliance and a dislike of rules" },
-    establishedProsperity: { en: "Established Prosperity", zh: "建禄格", helps: ["power", "wealth"], hurts: ["same"], meaning: "self-reliance and building things yourself" },
-    monthBlade: { en: "Month Blade", zh: "月刃格", helps: ["power", "wealth"], hurts: ["same"], meaning: "drive and sharp competitiveness" },
+    directOfficer: { en: "Direct Officer", zh: "正官格", helps: ["wealth", "resource"], hurts: ["output"], meaning: "order, reputation, and steady advancement", meaningZh: "规矩、名声和稳步上升" },
+    sevenKillings: { en: "Seven Killings", zh: "七杀格", helps: ["output", "resource"], hurts: ["wealth"], meaning: "ambition and pressure that must be mastered", meaningZh: "野心，和需要驾驭的压力" },
+    directWealth: { en: "Direct Wealth", zh: "正财格", helps: ["power", "output"], hurts: ["same"], meaning: "steady earning through patient work", meaningZh: "靠耐心工作稳稳地赚钱" },
+    indirectWealth: { en: "Indirect Wealth", zh: "偏财格", helps: ["power", "output"], hurts: ["same"], meaning: "opportunities, deals, and a wide social circle", meaningZh: "机会、生意和很广的人脉" },
+    directResource: { en: "Direct Resource", zh: "正印格", helps: ["power"], hurts: ["wealth"], meaning: "learning, protection, and good mentors", meaningZh: "学习、保护和好的老师" },
+    indirectResource: { en: "Indirect Resource", zh: "偏印格", helps: ["power"], hurts: ["wealth"], meaning: "unusual skills and independent thinking", meaningZh: "特别的本事和独立的想法" },
+    eatingGod: { en: "Eating God", zh: "食神格", helps: ["wealth"], hurts: ["resource"], meaning: "talent, enjoyment, and an easy-going nature", meaningZh: "才华、会享受和随和的性格" },
+    hurtingOfficer: { en: "Hurting Officer", zh: "伤官格", helps: ["wealth", "resource"], hurts: ["power"], meaning: "brilliance and a dislike of rules", meaningZh: "聪明过人，不爱守规矩" },
+    establishedProsperity: { en: "Established Prosperity", zh: "建禄格", helps: ["power", "wealth"], hurts: ["same"], meaning: "self-reliance and building things yourself", meaningZh: "靠自己，自己把事情做起来" },
+    monthBlade: { en: "Month Blade", zh: "月刃格", helps: ["power", "wealth"], hurts: ["same"], meaning: "drive and sharp competitiveness", meaningZh: "冲劲和很强的好胜心" },
   };
   // An element "helps" or "strains" a chart when its favor is beyond this; in between it is neutral.
   const FEELING_THRESHOLD = 0.25;
@@ -267,15 +282,15 @@ const Bazi = (() => {
   // Kinds of life event, each tied to the ten-god theme that rules it. Love depends on gender:
   // a man's partner is his Wealth star and a woman's is her Authority star. Other has no theme.
   const EVENT_CATEGORIES = {
-    study: { en: "Study", theme: "resource" },
-    career: { en: "Career", theme: "power" },
-    money: { en: "Money", theme: "wealth" },
-    love: { en: "Love", theme: { male: "wealth", female: "power" } },
-    family: { en: "Family", theme: "resource" },
-    health: { en: "Health", theme: "same" },
-    move: { en: "Move or travel", theme: "output" },
-    friends: { en: "Friends", theme: "same" },
-    other: { en: "Other", theme: null },
+    study: { en: "Study", zh: "学业", theme: "resource" },
+    career: { en: "Career", zh: "事业", theme: "power" },
+    money: { en: "Money", zh: "钱", theme: "wealth" },
+    love: { en: "Love", zh: "感情", theme: { male: "wealth", female: "power" } },
+    family: { en: "Family", zh: "家庭", theme: "resource" },
+    health: { en: "Health", zh: "健康", theme: "same" },
+    move: { en: "Move or travel", zh: "搬家或旅行", theme: "output" },
+    friends: { en: "Friends", zh: "朋友", theme: "same" },
+    other: { en: "Other", zh: "其他", theme: null },
   };
 
   // 生 cycle of the themes: each one produces the next (比劫 → 食伤 → 财 → 官杀 → 印 → 比劫).
@@ -334,6 +349,11 @@ const Bazi = (() => {
 
   // The 12 two-hour periods (时辰), each named by its branch, with clock times for display.
   const HOUR_BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
+  const HOUR_TIMES_ZH = [
+    "23–1 点", "1–3 点", "3–5 点", "5–7 点", "7–9 点", "9–11 点",
+    "11–13 点", "13–15 点", "15–17 点", "17–19 点", "19–21 点", "21–23 点",
+  ];
+
   const HOUR_TIMES = [
     "11 pm–1 am", "1–3 am", "3–5 am", "5–7 am", "7–9 am", "9–11 am",
     "11 am–1 pm", "1–3 pm", "3–5 pm", "5–7 pm", "7–9 pm", "9–11 pm",
@@ -738,6 +758,178 @@ const Bazi = (() => {
     return result;
   }
 
+  // Each forecast's short name in Chinese, keyed by its English name, as shown beside a ✦ on the curve. The
+  // forecasts read like an old fortune book (Keli's choice, 2026-12-10), gently: nothing here should frighten.
+  const FORECAST_NAMES_ZH = {
+    "New close friend": "结识知己",
+    "Teaming up": "同道相携",
+    "Strong network": "人脉广开",
+    "Old friends return": "故友重逢",
+    "Friend drama": "友谊生隙",
+    Competition: "有人相争",
+    "Money with friends": "友财难两全",
+    "Family disagreements": "家中有分歧",
+    "Exam success": "金榜有望",
+    "A mentor appears": "贵人相扶",
+    Recognition: "声名渐起",
+    "Well looked after": "安享照拂",
+    "Study slump": "学业小挫",
+    "Lost backing": "靠山远去",
+    "Paperwork trouble": "文书需慎",
+    "Rest more": "宜静养",
+    "Talent noticed": "才华得显",
+    "Creative breakthrough": "灵感迸发",
+    "Ideas pay off": "妙想成真",
+    "Sharing your skills": "传艺授业",
+    "Said too much": "言多有失",
+    "Clash with a boss": "与上有隙",
+    Overstretched: "贪多难顾",
+    "Restless year": "心神不定",
+    "Paid opportunity": "初得进财",
+    "Raise or job offer": "薪资可增",
+    "Investment gains": "财有所获",
+    "Comfortable savings": "积蓄丰足",
+    "Money is tight": "手头偏紧",
+    "Unexpected expense": "开支突至",
+    "Risky investment": "投资宜慎",
+    "Guard your money": "守好钱袋",
+    "Leadership role": "受命领头",
+    "Career step up": "步步高升",
+    "Authority grows": "威望渐重",
+    "Respected elder": "德高望重",
+    "Strict rules": "规矩严苛",
+    "Work pressure": "案牍劳形",
+    "Office politics": "人事纷扰",
+    "Slow down": "宜缓行",
+    "Mind the rules": "谨守规矩",
+    "Paperwork year": "文书之年",
+    "Tricky disagreement": "争执难解",
+    "Look after yourself": "宜自珍重",
+    "Everything clicks": "天时地利",
+    "Big opportunity": "良机汇聚",
+    "Peak year": "鼎盛之年",
+    "Family gathers": "阖家团圆",
+    "Pressure piles up": "压力齐至",
+    Overwhelmed: "应接不暇",
+    "Stretched thin": "分身乏术",
+    "Too much at once": "家事纷繁",
+    "Big change": "大有变动",
+    "Move or job change": "迁居换业",
+    "Turning point": "人生转折",
+    "Change of home": "宅中有变",
+    "New connection": "情窦初开",
+    Romance: "桃花之年",
+    Partnership: "结伴同行",
+    "Family joy": "家有喜事",
+    "Graduation and first job": "学成就业",
+    "A second chance at study": "再入学门",
+    Promotion: "更上一层",
+    "Recovery: a new role": "东山再起",
+    "A big purchase": "置业添产",
+    "Money recovers": "财源复来",
+    Commitment: "情定今朝",
+    "Someone new": "新人入怀",
+    "The family grows": "添丁进口",
+    "Family makes peace": "家和事兴",
+    "Full of energy": "精神抖擞",
+    "Full recovery": "痊愈如初",
+    "Settling in": "安居乐业",
+    "Moving again": "再度迁徙",
+    "A partnership": "友为合伙",
+    "A new circle": "另觅知音",
+  };
+
+  // A forecast's short name in a language.
+  function forecastName(name, language = "en") {
+    return language === "zh" ? FORECAST_NAMES_ZH[name] ?? name : name;
+  }
+
+  // What each forecast says, in Chinese, keyed by the forecast's English name.
+  const FORECAST_TEXTS_ZH = {
+    "New close friend": "得遇新友，或入一个好团队，社团与小组之事皆顺。",
+    "Teaming up": "友人相邀，共谋新事：或是副业，或是创业之念，或是一趟远行。",
+    "Strong network": "故友旧同事为你引路，一次相聚、一次引荐，便有所得。",
+    "Old friends return": "与旧友重新相聚，同好相伴，日子充实。",
+    "Friend drama": "与友人生出嫌隙，或班中有劲敌。钱莫轻借，边莫轻站。",
+    Competition: "有人与你争同一职位、同一份功劳。做事留痕，计划少说。",
+    "Money with friends": "与友合伙或借钱给友人，恐生枝节。生意归生意，交情归交情。",
+    "Family disagreements": "亲戚之间为钱或照料之事意见不合。早说、直说为好。",
+    "Exam success": "大考或申请顺遂，更得师长青眼相助。",
+    "A mentor appears": "前辈提携，所学所考皆有回报。",
+    Recognition: "得上位者举荐而升，或得一资格，身价渐高。",
+    "Well looked after": "家人照料周到，正好随兴学些新东西。",
+    "Study slump": "成绩下滑，或申请未成。早些求助，胜过临时抱佛脚。",
+    "Lost backing": "赏识你的上司或师长离开，需再证明自己。",
+    "Paperwork trouble": "合同、文件、房产之事要多留心。落笔之前，先读三遍。",
+    "Rest more": "宜多休息、按时体检，也让家人多帮衬。",
+    "Talent noticed": "一场演出、比赛或作品，让人看见你的才华。",
+    "Creative breakthrough": "你所做之物，一本作品集、一篇文章或一件产品，广受关注。",
+    "Ideas pay off": "工作上的新点子或一项副业，渐渐做了起来。",
+    "Sharing your skills": "教人、写作或一门爱好，带来乐趣，或有小小进账。",
+    "Said too much": "一句话或一条帖子，与师长朋友生出误会。开口之前，三思为上。",
+    "Clash with a boss": "直言太过，工作中起了摩擦。不是每场仗都要打。",
+    Overstretched: "手上事情太多，其中一件搁浅。择要而为。",
+    "Restless year": "计划一变再变，诸事未稳。日常从简为好。",
+    "Paid opportunity": "一份奖学金、一份带薪实习，或人生第一笔真正的收入。",
+    "Raise or job offer": "更好的工作邀约，或是加薪。今年宜开口谈条件。",
+    "Investment gains": "早年所投，今岁见利。",
+    "Comfortable savings": "积蓄稳当，正好去一趟心心念念的旅行。",
+    "Money is tight": "花销多了，或有意外支出。量入为出，定个预算。",
+    "Unexpected expense": "房租、车子、贷款，忽有一笔大项。宜备余钱，以应不时。",
+    "Risky investment": "生意或投资不如预期。来得快的钱，敬而远之。",
+    "Guard your money": "提防骗局，慎借钱财。大额付款，再核一遍。",
+    "Leadership role": "被推选为班长、队长或项目负责人。",
+    "Career step up": "升职、换得更好的头衔，或入一家好公司。",
+    "Authority grows": "担子更重，众人开始倚重你的判断。",
+    "Respected elder": "阅历受人敬重，常有人登门求教。",
+    "Strict rules": "学校或父母管得紧，某条规矩或截止日期让你措手不及。",
+    "Work pressure": "工作繁重，或遇严苛上司。睡眠与身体，务必护好。",
+    "Office politics": "上有压力，下有规矩。行事谨慎，凡事留个书面。",
+    "Slow down": "今年宜多歇息，压力看淡些。",
+    "Mind the rules": "今年规矩与期限都偏严，稳妥为上。",
+    "Paperwork year": "小有争执，案牍待理。从容应对，诸事有序。",
+    "Tricky disagreement": "家中或工作上有一桩分歧，需些时日化解。多听人言，心平气和。",
+    "Look after yourself": "宜按时体检，步子放慢些。",
+    "Everything clicks": "友人、师长与时机俱合，遥远的目标近在眼前。",
+    "Big opportunity": "数事相逢：人对了，机会也来了，可迈出一大步。",
+    "Peak year": "事业、家室、钱财齐心并进，大事可成。",
+    "Family gathers": "众人聚于身边，多年心愿得偿。",
+    "Pressure piles up": "诸事同时压来。能放则放，记得求助。",
+    Overwhelmed: "四面八方都有求于你。先推掉一些，莫让自己累垮。",
+    "Stretched thin": "工作、家庭、钱财一齐压来。身体为先。",
+    "Too much at once": "家中事务扎堆，让旁人分担一些。",
+    "Big change": "换学校、换城市，或换专业。",
+    "Move or job change": "迁往新城，或换一份工作，生活重新洗牌。",
+    "Turning point": "家中或工作上有一番大变动。凡事莫急着定夺。",
+    "Change of home": "搬家、装修，或同住之人有所变化。",
+    "New connection": "一段新的心动，或一份知心的友情。",
+    Romance: "良缘可遇，或新识一人，或与旧人情定。",
+    Partnership: "一段牢靠的合作，在家中，或在生意上。",
+    "Family joy": "婚礼、添孙，或一场团聚。",
+    "Graduation and first job": "学业有成，拿到学位，也得了第一份正式工作。",
+    "A second chance at study": "一门新课、一场考试或一所新学校，又开一扇门。",
+    Promotion: "当初迈出的一步，换来更大的担子和更好的头衔。",
+    "Recovery: a new role": "挫折之后，新工作、新方向接踵而来。",
+    "A big purchase": "钱财渐丰，够买房、买车，或做一笔投资。",
+    "Money recovers": "收入回来了，多半靠一门手艺或一份副业。",
+    Commitment: "感情更深：同住、订婚，或成婚。",
+    "Someone new": "伤心过后，新的人走进你的生活。",
+    "The family grows": "家中添了新成员，或家更亲更暖。",
+    "Family makes peace": "旧日心结渐解，一家人重新拧成一股绳。",
+    "Full of energy": "身体康健，还开始了一项运动。",
+    "Full recovery": "休养照料之下，元气尽复。",
+    "Settling in": "新地方渐有家的感觉，也有了新朋友。",
+    "Moving again": "此地留不住你，又要搬一次家。",
+    "A partnership": "一位朋友成了你在项目或生意上的伙伴。",
+    "A new circle": "你找到了更合得来的新朋友。",
+  };
+
+  // A forecast { short, text } as it reads in a language.
+  function forecastIn(forecast, language = "en") {
+    if (language !== "zh") return forecast;
+    return { ...forecast, short: forecastName(forecast.short, "zh"), text: FORECAST_TEXTS_ZH[forecast.short] ?? forecast.text };
+  }
+
   function lifeStage(age) {
     if (age < 22) return "school";
     if (age < 35) return "early";
@@ -817,9 +1009,11 @@ const Bazi = (() => {
     };
   }
 
-  // "辰" → "Dragon hour (7–9 am)".
-  function hourLabel(branch) {
-    return `${BRANCH_ANIMALS[branch]} hour (${HOUR_TIMES[HOUR_BRANCHES.indexOf(branch)]})`;
+  // "辰" → "Dragon hour (7–9 am)", or in Chinese "辰时（7–9 点）".
+  function hourLabel(branch, language = "en") {
+    const index = HOUR_BRANCHES.indexOf(branch);
+    if (language === "zh") return `${branch}时（${HOUR_TIMES_ZH[index]}）`;
+    return `${BRANCH_ANIMALS[branch]} hour (${HOUR_TIMES[index]})`;
   }
 
   // 校正: for a chart whose birth hour is unknown, ranks the 12 possible hours by how well past
@@ -848,14 +1042,16 @@ const Bazi = (() => {
     return { eventCount: pastEvents.length, clear, ranking };
   }
 
-  // "庚" → "Yang Metal".
-  function stemName(stem) {
+  // "庚" → "Yang Metal", or in Chinese "阳金".
+  function stemName(stem, language = "en") {
+    if (language === "zh") return `${YANG_STEMS.includes(stem) ? "阳" : "阴"}${STEM_ELEMENT[stem]}`;
     return `${YANG_STEMS.includes(stem) ? "Yang" : "Yin"} ${ELEMENT_NAMES[STEM_ELEMENT[stem]]}`;
   }
 
-  // "乙巳" → "Yin Wood Snake".
-  function ganZhiName(ganZhi) {
-    return `${stemName(ganZhi[0])} ${BRANCH_ANIMALS[ganZhi[1]]}`;
+  // "乙巳" → "Yin Wood Snake", or in Chinese "阴木 蛇".
+  function ganZhiName(ganZhi, language = "en") {
+    const animals = language === "zh" ? BRANCH_ANIMALS_ZH : BRANCH_ANIMALS;
+    return `${stemName(ganZhi[0], language)} ${animals[ganZhi[1]]}`;
   }
 
   function round(value) {
@@ -896,20 +1092,41 @@ const Bazi = (() => {
     return "neutral";
   }
 
-  function feelingAbout(chart, element) {
-    return { helps: "helps you", strains: "strains you", neutral: "neutral" }[elementFeeling(chart, element)];
+  const FEELING_WORDS = {
+    en: { helps: "helps you", strains: "strains you", neutral: "neutral" },
+    zh: { helps: "对你有帮助", strains: "对你不太有利", neutral: "影响不大" },
+  };
+
+  function feelingAbout(chart, element, language = "en") {
+    return FEELING_WORDS[language][elementFeeling(chart, element)];
   }
 
   // "Fire (Authority: career & rules), neutral". Your own element gets a reason when it strains you,
   // since "your own element strains you" sounds odd on its own.
-  function elementInWords(chart, element) {
+  function elementInWords(chart, element, language = "en") {
     const group = relationTo(chart.dayElement, element);
-    const feeling = feelingAbout(chart, element);
+    const feeling = elementFeeling(chart, element);
+    const words = feelingAbout(chart, element, language);
+    // In Chinese, said the way a friend would (Keli's choice, 2026-12-10).
+    if (language === "zh") {
+      if (group === "same") {
+        const said = { helps: "正好给你撑腰", strains: "你已经够多了，再来反而累", neutral: "影响不大" };
+        return `${element}跟你是一类的，${said[feeling]}`;
+      }
+      return `${element}（${GROUP_NAMES_ZH[group]}，管${GROUP_MEANINGS_ZH[group]}）${words}`;
+    }
     if (group === "same") {
-      const why = feeling === "strains you" ? "too much already, strains you" : feeling;
+      const why = feeling === "strains" ? "too much already, strains you" : words;
       return `${ELEMENT_NAMES[element]} (your own), ${why}`;
     }
-    return `${ELEMENT_NAMES[element]} (${GROUP_NAMES[group]}: ${GROUP_MEANINGS[group]}), ${feeling}`;
+    return `${ELEMENT_NAMES[element]} (${GROUP_NAMES[group]}: ${GROUP_MEANINGS[group]}), ${words}`;
+  }
+
+  // How a line moved the year, said plainly at its end in Chinese.
+  function pushedZh(points) {
+    if (points > 0) return "所以分数被往上推了。";
+    if (points < 0) return "所以分数被拉低了。";
+    return "";
   }
 
   // The main element a branch brings, from its first hidden stem.
@@ -917,87 +1134,100 @@ const Bazi = (() => {
     return STEM_ELEMENT[HIDDEN_STEMS[branch][0]];
   }
 
-  // A plain-English account of one year's score: one line per thing that moved it, each with the
+  // A plain account of one year's score, in English or Chinese: one line per thing that moved it, each with the
   // points it added, then a closing line. For people who don't know Bazi.
   // Returns { lines: [{ text, points }], summary }.
-  function explainYear(chart, point) {
+  function explainYear(chart, point, language = "en") {
+    const zh = language === "zh";
     const points = Object.fromEntries(point.factors.map((f) => [f.key, f.points]));
-    const animal = BRANCH_ANIMALS[point.liuNian[1]];
-    const dayAnimal = BRANCH_ANIMALS[chart.dayBranch];
+    const animals = zh ? BRANCH_ANIMALS_ZH : BRANCH_ANIMALS;
+    const animal = animals[point.liuNian[1]];
+    const dayAnimal = animals[chart.dayBranch];
+    const inWords = (element) => elementInWords(chart, element, language);
     const lines = [];
 
     if (point.daYun) {
       const stemElement = STEM_ELEMENT[point.daYun[0]];
       const branchElement = branchMainElement(point.daYun[1]);
       const brings = stemElement === branchElement
-        ? elementInWords(chart, stemElement)
-        : `${elementInWords(chart, stemElement)}; ${elementInWords(chart, branchElement)}`;
+        ? inWords(stemElement)
+        : `${inWords(stemElement)}${zh ? "；" : "; "}${inWords(branchElement)}`;
+      const elements = stemElement === branchElement ? stemElement : `${stemElement}和${branchElement}`;
       lines.push({
-        text: `${ganZhiName(point.daYun)} luck cycle (${point.daYun}): ${brings}.`,
+        text: zh
+          ? `这十年走${point.daYun}大运（${ganZhiName(point.daYun, "zh")}），带来${elements}。${brings}。${pushedZh(points.luckCycle)}`
+          : `${ganZhiName(point.daYun)} luck cycle (${point.daYun}): ${brings}.`,
         points: points.luckCycle || 0,
       });
     } else {
-      lines.push({ text: "Luck cycles haven't started yet.", points: 0 });
+      lines.push({ text: zh ? "大运还没开始，这一项先不算。" : "Luck cycles haven't started yet.", points: 0 });
     }
 
     const yearStem = STEM_ELEMENT[point.liuNian[0]];
     const yearBranch = branchMainElement(point.liuNian[1]);
-    const branchPart = yearBranch === yearStem
-      ? ""
-      : `; ${elementInWords(chart, yearBranch)}`;
+    const branchPart = yearBranch === yearStem ? "" : `${zh ? "；" : "; "}${inWords(yearBranch)}`;
     lines.push({
-      text: `${point.year} is a ${ganZhiName(point.liuNian)} year (${point.liuNian}): ${elementInWords(chart, yearStem)}${branchPart}.`,
+      text: zh
+        ? `${point.year} 年的流年是${point.liuNian}（${ganZhiName(point.liuNian, "zh")}）。${inWords(yearStem)}${branchPart}。${pushedZh(points.year)}`
+        : `${point.year} is a ${ganZhiName(point.liuNian)} year (${point.liuNian}): ${inWords(yearStem)}${branchPart}.`,
       points: points.year || 0,
     });
 
     if (points.clash) {
       lines.push({
-        text: `${animal} clashes with your ${dayAnimal}: expect changes.`,
+        text: zh ? `今年的${animal}和你的${dayAnimal}相冲，生活容易有变动。` : `${animal} clashes with your ${dayAnimal}: expect changes.`,
         points: points.clash,
       });
     }
     if (points.combine) {
       lines.push({
-        text: `${animal} pairs up with your ${dayAnimal}: good for teamwork.`,
+        text: zh ? `今年的${animal}和你的${dayAnimal}相合，适合找人一起做事。` : `${animal} pairs up with your ${dayAnimal}: good for teamwork.`,
         points: points.combine,
       });
     }
     if (point.trine) {
+      const element = point.trine.element;
       lines.push({
-        text: `${animal} completes a team of three (三合) that turns into ${ELEMENT_NAMES[point.trine.element]}, ${feelingAbout(chart, point.trine.element)}.`,
+        text: zh
+          ? `今年的${animal}凑齐了三合，合成${element}，${feelingAbout(chart, element, "zh")}。`
+          : `${animal} completes a team of three (三合) that turns into ${ELEMENT_NAMES[element]}, ${feelingAbout(chart, element)}.`,
         points: points.trine || 0,
       });
     }
     if (points.punishment) {
       lines.push({
-        text: `${animal} completes a punishment (三刑): friction with rules and people.`,
+        text: zh
+          ? `今年的${animal}凑齐了三刑，跟规矩、跟人容易有点摩擦。`
+          : `${animal} completes a punishment (三刑): friction with rules and people.`,
         points: points.punishment,
       });
     }
-    if (points.events) lines.push({ text: "Your events this year.", points: points.events });
+    if (points.events) lines.push({ text: zh ? "这一年你自己加的事件。" : "Your events this year.", points: points.events });
     if (points.eventTheme) {
       lines.push({
-        text: `Your events carry on into ${GROUP_NAMES[point.group]} years.`,
+        text: zh ? `你的事件影响还在，延续到${GROUP_NAMES_ZH[point.group]}的年份。` : `Your events carry on into ${GROUP_NAMES[point.group]} years.`,
         points: points.eventTheme,
       });
     }
     if (points.eventRipple) {
       lines.push({
-        text: "Your events ripple in through related elements.",
+        text: zh ? "你的事件通过相关的五行，波及到这一年。" : "Your events ripple in through related elements.",
         points: points.eventRipple,
       });
     }
     if (points.tuned) {
-      lines.push({ text: "Tuned by how similar past years went.", points: points.tuned });
+      lines.push({ text: zh ? "根据你过去相似年份的情况，稍微调了一下。" : "Tuned by how similar past years went.", points: points.tuned });
     }
 
-    const side = point.score >= 50 ? "above" : "below";
-    let trend = "Steady.";
-    if (point.change >= 5) trend = "Rising: go after what you want.";
-    else if (point.change <= -5) trend = "Dipping: rest and plan.";
+    const above = point.score >= 50;
+    let trend = zh ? "和去年差不多，平平稳稳。" : "Steady.";
+    if (point.change >= 5) trend = zh ? "比去年涨了不少，想做的事可以去争取。" : "Rising: go after what you want.";
+    else if (point.change <= -5) trend = zh ? "比去年落了一些，适合休息、好好计划。" : "Dipping: rest and plan.";
     return {
       lines,
-      summary: `50 → ${point.score}, ${side} the middle. ${trend}`,
+      summary: zh
+        ? `从 50 分算下来是 ${point.score}，比中间${above ? "高" : "低"}。${trend}`
+        : `50 → ${point.score}, ${above ? "above" : "below"} the middle. ${trend}`,
     };
   }
 
@@ -1006,6 +1236,7 @@ const Bazi = (() => {
     ELEMENT_NAMES,
     STEM_ELEMENT,
     GROUP_NAMES,
+    GROUP_NAMES_ZH,
     MIN_CALIBRATION_EVENTS,
     MIN_RECTIFY_EVENTS,
     HOUR_BRANCHES,
@@ -1027,6 +1258,10 @@ const Bazi = (() => {
     trueSolarTime,
     buildPhases,
     predictYear,
+    forecastName,
+    FORECAST_NAMES_ZH,
+    forecastIn,
+    FORECAST_TEXTS_ZH,
     keyFutureYears,
     explainYear,
     elementFeeling,
