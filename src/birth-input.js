@@ -70,7 +70,8 @@ const BirthInput = (() => {
 
   // Birth places (from places.js) whose city, region or country matches what is typed, best first: a city that starts
   // with it, then a word of the place that does, then any place that contains it. Case, spaces and accents are ignored.
-  function findPlaces(query, countries, limit = 8) {
+  // otherNames gives each English name another name to match too, such as 北京 for Beijing (place-names-zh.js).
+  function findPlaces(query, countries, otherNames = {}, limit = 8) {
     const plain = (text) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
     const wanted = plain(query);
     if (!wanted) return [];
@@ -78,10 +79,12 @@ const BirthInput = (() => {
     for (const country of countries) {
       for (const region of country.regions) {
         for (const city of Object.keys(region.cities)) {
-          const names = [city, region.name, country.name].map(plain);
+          const english = [city, region.name, country.name];
+          const names = [...english, ...english.map((name) => otherNames[name] ?? "")].map(plain);
           const words = names.join(" ").split(" ");
           let rank = null;
-          if (names[0].startsWith(wanted)) rank = 0;
+          const cityNames = [names[0], names[english.length]];
+          if (cityNames.some((name) => name.startsWith(wanted))) rank = 0;
           else if (words.some((word) => word.startsWith(wanted)) || names.some((name) => name.startsWith(wanted))) rank = 1;
           else if (names.some((name) => name.includes(wanted))) rank = 2;
           if (rank !== null) found.push({ rank, place: { country: country.name, region: region.name, city } });

@@ -1832,6 +1832,15 @@ button {
     min-height: 36px;
     padding: 6px 12px;
     font-size: 0.9rem;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+  }
+
+  /* A phone is too narrow for the button to sit beside the headings, so it slides away while scrolling down and comes
+     back on the way up. */
+  .results-bar.tucked .back-to-start {
+    transform: translateY(-64px);
+    opacity: 0;
+    pointer-events: none;
   }
 
   .header-content {
@@ -2334,4 +2343,26 @@ button {
   .scene.revealing #chart {
     animation: none;
   }
+}
+
+/* The zoom hint names Ctrl only where there is a mouse or trackpad; a touch screen only pinches. */
+.zoom-with-touch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .zoom-with-mouse {
+    display: none;
+  }
+
+  .zoom-with-touch {
+    display: inline;
+  }
+}
+
+/* The curve can take keyboard focus, to step through the years with the arrow keys. */
+.life-chart:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
 }

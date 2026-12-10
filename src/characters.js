@@ -199,7 +199,7 @@ const Characters = (() => {
   // `thing` is how the character is mentioned mid-sentence: "the life of a candle".
   const PROFILES = {
     甲: {
-      name: "The Great Tree", baziName: "甲木", thing: "a great tree", tagline: "You grow straight up.",
+      name: "The Great Tree", baziName: "甲木", thing: "a great tree", tagline: "You hold on, and keep growing.",
       traits: ["Steady", "Principled", "Ambitious"],
       gift: "People lean on you, and you can take it.", watch: "Bending. Sometimes the wind is right.",
       strong: "Deep roots: hard to push over.", weak: "Still a sapling at heart: good soil matters.",

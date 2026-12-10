@@ -545,7 +545,8 @@ function renderCharacter(chart) {
       <span class="gallery-zh" lang="zh">${Characters.PROFILES[stem].baziName}</span>
       <span class="hint">${stem === yours.stem ? "You" : Characters.PROFILES[stem].tagline}</span></button></li>`,
   ).join("");
-  elements.curveLead.textContent = "These mountains are your own ups and downs, from birth to 100.";
+  elements.curveLead.textContent =
+    "These mountains are your own ups and downs, from birth to 100. It's a game, not a prediction: nothing here decides your future.";
 }
 
 // A style.css color. The character's own colors are read as applyPalette() set them, not as they are on screen, since
@@ -601,6 +602,7 @@ function renderChart() {
     chartView = echarts.init(elements.chart);
     elements.chart.addEventListener("wheel", zoomCurveByWheel, { capture: true });
     bindChartClicks();
+    bindChartKeys();
     chartView.on("datazoom", () => {
       chartView.setOption({ series: [{}, { markArea: phaseMarkArea(), markPoint: { data: chartMarkPoints() } }] });
       fadeCurveEnd();
@@ -899,8 +901,9 @@ function phaseMarkArea(zoom = chartView.getOption().dataZoom[0]) {
   const yearWidth = pixelsPerYear(zoom);
   const lastIndex = state.points.length - 1;
   const firstYear = state.points[0].year;
-  const firstVisibleYear = firstYear + Math.floor((lastIndex * zoom.start) / 100);
-  const lastVisibleYear = firstYear + Math.ceil((lastIndex * zoom.end) / 100);
+  // Only whole years inside the view: a year half past the edge would pull a summary partly off the chart.
+  const firstVisibleYear = firstYear + Math.ceil((lastIndex * zoom.start) / 100);
+  const lastVisibleYear = firstYear + Math.floor((lastIndex * zoom.end) / 100);
 
   // A band cut off by the chart's edge is drawn only for its visible years, so its summary is
   // centered over what shows instead of spilling onto the next band.
@@ -908,7 +911,9 @@ function phaseMarkArea(zoom = chartView.getOption().dataZoom[0]) {
     const startYear = Math.max(phase.startYear, firstVisibleYear);
     const endYear = Math.min(phase.endYear, lastVisibleYear);
     if (startYear > endYear) return [];
-    const bandWidth = (endYear - startYear + 1) * yearWidth;
+    // A band cut off by an edge ends right at that edge, so its summary gets only the width actually drawn.
+    const cutByEdge = phase.startYear < firstVisibleYear || phase.endYear > lastVisibleYear;
+    const bandWidth = (endYear - startYear + (cutByEdge ? 0 : 1)) * yearWidth;
     return [
       [
         {
@@ -1071,6 +1076,41 @@ function formatChange(change) {
 }
 
 // Clicking anywhere in a year's column selects that year.
+// The keyboard can read the curve too: left and right step through the years, starting from this year, and Enter
+// jumps down to the year's explanation, as a tap does.
+function bindChartKeys() {
+  elements.chart.addEventListener("keydown", (event) => {
+    if (!state.points.length) return;
+    if (event.key === "Enter") {
+      if (state.selectedYear === null) state.selectedYear = CURRENT_YEAR;
+      showYearDetail();
+      return;
+    }
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const first = state.points[0].year;
+    const last = state.points[state.points.length - 1].year;
+    const year = state.selectedYear === null ? CURRENT_YEAR : state.selectedYear + step;
+    state.selectedYear = Math.max(first, Math.min(last, year));
+    showYearOnCurve(state.selectedYear - first);
+    renderYearDetail();
+  });
+}
+
+// Moves the view so the year at this index is on screen, and shows its tip, as hovering does.
+function showYearOnCurve(index) {
+  const lastIndex = state.points.length - 1;
+  const { start, end } = chartView.getOption().dataZoom[0];
+  const at = (index / lastIndex) * 100;
+  if (at < start || at > end) {
+    const span = end - start;
+    const newStart = Math.max(0, Math.min(100 - span, at - span / 2));
+    chartView.dispatchAction({ type: "dataZoom", start: newStart, end: newStart + span });
+  }
+  chartView.dispatchAction({ type: "showTip", seriesIndex: 0, dataIndex: index });
+}
+
 function bindChartClicks() {
   chartView.getZr().on("click", (params) => {
     const pixel = [params.offsetX, params.offsetY];
@@ -1169,7 +1209,8 @@ function forecastLine(point) {
     )
     .join("");
   const forecast = Bazi.predictYear(point);
-  return `${followUps}<p class="forecast"><span class="forecast-label">✦ Forecast: ${forecast.short}.</span> ${forecast.text}</p>`;
+  return `${followUps}<p class="forecast"><span class="forecast-label">✦ Forecast: ${forecast.short}.</span> ${forecast.text}
+    <span class="muted">Just for fun, not a prediction.</span></p>`;
 }
 
 function phaseLine(point) {
@@ -1342,6 +1383,7 @@ for (const [field, type] of [[elements.birthDate, BirthInput.typeDate], [element
 
 // The calendar button: it opens on the date already typed, if there is one, and a date picked there is written into
 // the text field as if typed.
+elements.eventYear.placeholder = String(CURRENT_YEAR);
 elements.birthDatePick.max = BirthInput.dateFromText(new Date().toLocaleDateString("en-CA").replaceAll("-", "/"));
 elements.birthDatePick.addEventListener("click", () => {
   elements.birthDatePick.value = BirthInput.dateFromText(elements.birthDate.value) ?? "";
@@ -1440,6 +1482,19 @@ function spreadInk() {
 
 // Back to the page as it was before a birthday: no results, in ink, and still there after a refresh. Nothing saved is
 // lost, and the form keeps its birthday, so showing it again is one press.
+// On a phone the back button slides away while the page scrolls down, so it never covers a heading, and comes back as
+// soon as the page scrolls up, or near the top.
+let lastScrollY = window.scrollY;
+window.addEventListener(
+  "scroll",
+  () => {
+    const goingDown = window.scrollY > lastScrollY;
+    elements.resultsBar.classList.toggle("tucked", goingDown && window.scrollY > 120);
+    lastScrollY = window.scrollY;
+  },
+  { passive: true },
+);
+
 elements.backToStart.addEventListener("click", () => {
   state.atStart = true;
   state.previewStem = null;
@@ -1623,7 +1678,7 @@ function choosePlace(place) {
 
 function setUpPlaceSearch() {
   elements.placeSearch.addEventListener("input", () => {
-    placeSearch.matches = BirthInput.findPlaces(elements.placeSearch.value, BIRTH_COUNTRIES);
+    placeSearch.matches = BirthInput.findPlaces(elements.placeSearch.value, BIRTH_COUNTRIES, PLACE_NAMES_ZH);
     placeSearch.active = placeSearch.matches.length ? 0 : -1;
     showPlaceMatches();
   });

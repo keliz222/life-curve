@@ -127,7 +127,7 @@ const Bazi = (() => {
         school: ["Study slump", "Grades slip or an application is turned down. Ask for help early instead of cramming."],
         early: ["Lost backing", "A supportive boss or mentor leaves, and you need to prove yourself again."],
         middle: ["Paperwork trouble", "Contracts, documents, or a property matter need extra care. Read before you sign."],
-        late: ["Mind your health", "Pay attention to rest and check-ups, and let others help you more."],
+        late: ["Rest more", "A good year for rest and check-ups, and for letting others help."],
       },
     },
     output: {
@@ -169,16 +169,17 @@ const Bazi = (() => {
         school: ["Strict rules", "Pressure from school or parents; a rule or deadline catches you out."],
         early: ["Work pressure", "Heavy workload or a tough manager. Protect your sleep and health."],
         middle: ["Office politics", "Pressure from above or trouble with rules. Be careful and keep things in writing."],
-        late: ["Slow down", "Your body asks you to rest. Don't push through stress."],
+        late: ["Slow down", "A year to rest more and take stress lightly."],
       },
     },
     // A clash with the day branch means upheaval; a combination means a new bond; a punishment
-    // (三刑) means friction and rules; a trine (三合) means many things converging at once.
+    // (三刑) means friction and rules; a trine (三合) means many things converging at once. Hard years are told gently:
+    // this is a game, and no one should come away afraid of a year.
     punishment: {
-      school: ["Trouble with rules", "A penalty, a dispute, or a minor injury. Follow the rules and avoid risky stunts."],
-      early: ["Dispute or fine", "A contract dispute, a fine, or a minor injury. Keep paperwork in order and drive carefully."],
-      middle: ["Legal headache", "A lawsuit, a dispute at work, or a health scare. Get advice early and don't escalate."],
-      late: ["Health check", "A minor operation or a health scare. Keep up your check-ups."],
+      school: ["Mind the rules", "Rules and deadlines feel strict this year. A good year to play it safe."],
+      early: ["Paperwork year", "A small disagreement or a form to sort out may need some patience. Keep things in order."],
+      middle: ["Tricky disagreement", "A disagreement at work or at home takes time to settle. Ask for advice and stay calm."],
+      late: ["Look after yourself", "A good year for check-ups and a gentler pace."],
     },
     trine: {
       good: {
@@ -189,7 +190,7 @@ const Bazi = (() => {
       },
       bad: {
         school: ["Pressure piles up", "Everything hits at once. Drop what you can and ask for help."],
-        early: ["Overwhelmed", "Demands come from every side. Say no to something before it breaks you."],
+        early: ["Overwhelmed", "Demands come from every side. Say no to something before it wears you out."],
         middle: ["Stretched thin", "Work, family, and money all press at once. Protect your health first."],
         late: ["Too much at once", "Family matters pile up. Let others share the load."],
       },
