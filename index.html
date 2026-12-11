@@ -10,7 +10,7 @@
     />
     <link rel="icon" href="src/favicon.svg" type="image/svg+xml" />
     <!-- What a link to the site shows when it is shared in a chat or a post. -->
-    <meta property="og:title" content="Life Curve 人生K线" />
+    <meta property="og:title" content="Life Curve 人生曲线" />
     <meta
       property="og:description"
       content="Which of ten characters are you, and when are your big years? A birthday game from Chinese culture, just for fun."
@@ -235,6 +235,20 @@
           </div>
         </section>
 
+        <dialog class="share-dialog" id="share-dialog" aria-labelledby="share-heading">
+          <div class="share-dialog-top">
+            <h2 id="share-heading"></h2>
+            <button type="button" class="secondary" id="share-close"></button>
+          </div>
+          <img class="share-image" id="share-image" alt="" hidden />
+          <div class="share-actions" id="share-actions" hidden>
+            <button type="button" class="primary" id="share-send" hidden></button>
+            <a class="secondary share-download" id="share-download"></a>
+          </div>
+          <p class="hint share-tip" id="share-tip" hidden></p>
+          <p class="hint share-status" id="share-status" aria-live="polite"></p>
+        </dialog>
+
         <section class="card section section-gallery">
           <details class="explainer">
             <summary data-i18n="gallery.open">Meet all ten characters</summary>
@@ -353,11 +367,13 @@
     <div class="ink-veil" id="ink-veil" aria-hidden="true"></div>
     <script src="https://cdn.jsdelivr.net/npm/lunar-javascript@1.7.7/lunar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
     <script src="src/i18n.js"></script>
     <script src="src/places.js"></script>
     <script src="src/place-names-zh.js"></script>
     <script src="src/bazi.js"></script>
     <script src="src/characters.js"></script>
+    <script src="src/share-card.js"></script>
     <script src="src/birth-input.js"></script>
     <script src="src/app.js"></script>
   </body>

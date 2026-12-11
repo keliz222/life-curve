@@ -599,8 +599,10 @@ function renderCharacter(chart) {
       <dt>${I18n.t("character.watch")}</dt><dd>${character.watch}</dd>
       ${previewing ? "" : `<dt>${I18n.t("character.inYourChart")}</dt><dd>${character.strengthNote}</dd>`}
     </dl>
-    <p class="hint">${I18n.t("character.oneOfTen", { kind, baziName: character.baziName })}</p>`;
+    <p class="hint">${I18n.t("character.oneOfTen", { kind, baziName: character.baziName })}</p>
+    ${previewing ? "" : `<button type="button" class="secondary share-open" id="share-open">${I18n.t("share.open")}</button>`}`;
   document.getElementById("back-to-yours")?.addEventListener("click", () => showCharacter(null));
+  document.getElementById("share-open")?.addEventListener("click", openShare);
   const painting = Characters.PAINTINGS[character.stem];
   elements.characterPicture.innerHTML = Characters.picture(character.stem, character.name);
   // The same file shapes the light that style.css lays over the painting.
@@ -1867,6 +1869,78 @@ function setUpEventForm() {
 }
 
 // The page opens in the language chosen last time; the 中文 / EN button switches and remembers it.
+// The picture to share is drawn fresh each time, so it always has the latest curve and the page's language.
+let shareImageUrl = null;
+let shareFile = null;
+
+// Phones that can hand a picture to the system's share sheet (save to Photos, WeChat, 小红书…).
+function canShareFiles(file) {
+  return Boolean(navigator.canShare && navigator.share && navigator.canShare({ files: [file] }));
+}
+
+async function openShare() {
+  const dialog = document.getElementById("share-dialog");
+  const image = document.getElementById("share-image");
+  const status = document.getElementById("share-status");
+  document.getElementById("share-heading").textContent = I18n.t("share.heading");
+  document.getElementById("share-close").textContent = I18n.t("share.close");
+  status.textContent = I18n.t("share.drawing");
+  status.hidden = false;
+  image.hidden = true;
+  document.getElementById("share-actions").hidden = true;
+  document.getElementById("share-tip").hidden = true;
+  dialog.showModal();
+  const stem = state.chart.dayStem;
+  try {
+    const blob = await ShareCard.make({ stem, scores: state.points.map((p) => p.score), language: I18n.language() });
+    if (shareImageUrl) URL.revokeObjectURL(shareImageUrl);
+    shareImageUrl = URL.createObjectURL(blob);
+    image.src = shareImageUrl;
+    image.alt = I18n.t("share.alt", { name: Characters.profile(stem, I18n.language()).name });
+    image.hidden = false;
+    status.hidden = true;
+    const name = Characters.profile(stem, I18n.language()).name.replace(/^The /, "").replace(/\s+/g, "-").toLowerCase();
+    const fileName = `${I18n.t("share.fileName", { name })}.png`;
+    shareFile = new File([blob], fileName, { type: "image/png" });
+    const send = document.getElementById("share-send");
+    send.textContent = I18n.t("share.send");
+    send.hidden = !canShareFiles(shareFile);
+    const download = document.getElementById("share-download");
+    download.textContent = I18n.t("share.download");
+    download.href = shareImageUrl;
+    download.download = fileName;
+    document.getElementById("share-actions").hidden = false;
+    const tip = document.getElementById("share-tip");
+    tip.textContent = I18n.t("share.pressHold");
+    tip.hidden = !window.matchMedia("(hover: none)").matches; // only touch screens can press and hold
+  } catch {
+    status.textContent = I18n.t("share.failed");
+  }
+}
+
+function setUpShareDialog() {
+  const dialog = document.getElementById("share-dialog");
+  document.getElementById("share-close").addEventListener("click", () => dialog.close());
+  const status = document.getElementById("share-status");
+  document.getElementById("share-send").addEventListener("click", async () => {
+    try {
+      await navigator.share({ files: [shareFile] });
+    } catch (error) {
+      if (error.name === "AbortError") return; // they closed the share sheet themselves
+      status.textContent = I18n.t("share.sendFailed");
+      status.hidden = false;
+    }
+  });
+  document.getElementById("share-download").addEventListener("click", () => {
+    status.textContent = I18n.t("share.downloaded");
+    status.hidden = false;
+  });
+  // A click on the dimmed page around the picture closes it too.
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+}
+
 function setUpLanguage() {
   I18n.setLanguage(I18n.savedLanguage(), { remember: false });
   document.getElementById("language-switch").addEventListener("click", () => {
@@ -1885,6 +1959,7 @@ function start() {
   fillBirthPlaces();
   setUpPlaceSearch();
   setUpEventForm();
+  setUpShareDialog();
   relabelForms();
   if (typeof Solar === "undefined" || typeof echarts === "undefined") {
     elements.birthError.textContent = I18n.t("error.tools");
